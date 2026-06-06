@@ -1,960 +1,1163 @@
 <!DOCTYPE html>
-<html lang="en">
+<html class="dark" lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Primordial Rise</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --bg:#05050f;--panel:#0d0d1a;--border:#1a1a33;--text:#c8d0e0;--dim:#667;
-  --green:#00e87a;--purple:#9955ff;--gold:#ffcc00;--blue:#44aaff;--red:#ff4455;
-  --pink:#ff44aa;
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+tailwind.config = {
+  darkMode:"class",
+  theme:{extend:{
+    colors:{
+      "primary-fixed":"#74f5ff","error":"#ffb4ab","surface-dim":"#0d1515",
+      "on-secondary-fixed":"#022100","tertiary-fixed-dim":"#dfb7ff",
+      "outline-variant":"#3a494b","surface-container-low":"#151d1e",
+      "primary-fixed-dim":"#00dbe7","on-surface-variant":"#b9cacb",
+      "inverse-surface":"#dce4e4","on-primary-fixed-variant":"#004f54",
+      "secondary-fixed":"#79ff5b","surface-container-high":"#232b2c",
+      "on-secondary-fixed-variant":"#095300","primary":"#e1fdff",
+      "on-error":"#690005","on-tertiary-container":"#8e00e8",
+      "on-primary":"#00363a","surface-container-lowest":"#080f10",
+      "on-tertiary-fixed":"#2d004f","on-surface":"#dce4e4",
+      "inverse-on-surface":"#2a3232","outline":"#849495",
+      "inverse-primary":"#00696f","surface-tint":"#00dbe7",
+      "background":"#0d1515","tertiary":"#fff5ff","on-primary-container":"#006a71",
+      "tertiary-fixed":"#f1daff","on-tertiary-fixed-variant":"#6b00b0",
+      "secondary":"#d7ffc5","secondary-container":"#2ff801",
+      "surface-container":"#192122","tertiary-container":"#edd1ff",
+      "error-container":"#93000a","on-background":"#dce4e4",
+      "surface-bright":"#333b3b","primary-container":"#00f2ff",
+      "secondary-fixed-dim":"#2ae500","on-secondary-container":"#0f6d00",
+      "surface-container-highest":"#2e3637","on-primary-fixed":"#002022",
+      "on-secondary":"#053900","surface":"#0d1515","surface-variant":"#2e3637",
+      "on-tertiary":"#4b007e","on-error-container":"#ffdad6"
+    },
+    borderRadius:{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},
+    spacing:{"unit":"4px","gutter":"16px","container-max":"1280px","margin-desktop":"32px","margin-mobile":"16px"},
+    fontFamily:{"body-lg":["JetBrains Mono"],"body-md":["JetBrains Mono"],"display-lg":["Space Grotesk"],"headline-md":["Space Grotesk"],"headline-lg":["Space Grotesk"],"label-caps":["JetBrains Mono"]},
+    fontSize:{
+      "body-lg":["16px",{"lineHeight":"24px","fontWeight":"400"}],
+      "body-md":["14px",{"lineHeight":"20px","fontWeight":"400"}],
+      "display-lg":["48px",{"lineHeight":"56px","letterSpacing":"-0.02em","fontWeight":"700"}],
+      "headline-md":["24px",{"lineHeight":"32px","letterSpacing":"0.02em","fontWeight":"500"}],
+      "headline-lg":["32px",{"lineHeight":"40px","letterSpacing":"0.04em","fontWeight":"600"}],
+      "label-caps":["12px",{"lineHeight":"16px","letterSpacing":"0.1em","fontWeight":"700"}]
+    }
+  }}
 }
-body{background:var(--bg);color:var(--text);font-family:'Courier New',monospace;
-  height:100vh;display:flex;flex-direction:column;overflow:hidden;user-select:none}
-
-/* ── HEADER ── */
-#header{display:flex;align-items:center;justify-content:space-between;
-  padding:8px 16px;background:var(--panel);border-bottom:1px solid var(--border);
-  flex-shrink:0;height:48px}
-#title{font-size:18px;font-weight:bold;color:var(--green);letter-spacing:2px}
-#stage-name{font-size:13px;color:var(--purple);text-align:center}
-#header-right{display:flex;gap:12px;align-items:center}
-.header-stat{font-size:12px;color:var(--dim)}
-.header-stat span{color:var(--gold)}
-#prestige-btn{padding:4px 12px;background:linear-gradient(135deg,#330055,#660099);
-  border:1px solid var(--purple);border-radius:4px;cursor:pointer;font-size:11px;
-  color:#dd88ff;transition:all .2s;display:none}
-#prestige-btn:hover{background:linear-gradient(135deg,#440066,#8800cc)}
-
-/* ── MAIN LAYOUT ── */
-#main{display:flex;flex:1;overflow:hidden}
-#left-panel,#right-panel{width:240px;flex-shrink:0;overflow-y:auto;
-  background:var(--panel);padding:8px;display:flex;flex-direction:column;gap:6px}
-#left-panel{border-right:1px solid var(--border)}
-#right-panel{border-left:1px solid var(--border)}
-#center{flex:1;display:flex;flex-direction:column;align-items:center;
-  justify-content:space-between;padding:12px;position:relative;overflow:hidden}
-
-/* ── PANEL TITLES ── */
-.panel-title{font-size:11px;color:var(--dim);letter-spacing:2px;text-transform:uppercase;
-  padding:4px 0;border-bottom:1px solid var(--border);margin-bottom:4px}
-
-/* ── GENERATOR BUTTONS ── */
-.gen-btn{background:var(--panel);border:1px solid var(--border);border-radius:6px;
-  padding:6px 8px;cursor:pointer;transition:all .15s;position:relative;overflow:hidden}
-.gen-btn:hover{border-color:var(--green);background:#0d1a0d}
-.gen-btn.locked{opacity:0.35;cursor:not-allowed;filter:grayscale(0.8)}
-.gen-btn.locked:hover{border-color:var(--border);background:var(--panel)}
-.gen-row{display:flex;justify-content:space-between;align-items:center}
-.gen-name{font-size:11px;color:var(--green);font-weight:bold}
-.gen-count{font-size:12px;color:var(--gold);font-weight:bold;min-width:24px;text-align:right}
-.gen-cost{font-size:10px;color:var(--dim)}
-.gen-rate{font-size:10px;color:#448844}
-.gen-bar{height:2px;background:var(--border);margin-top:4px;border-radius:1px}
-.gen-bar-fill{height:100%;background:var(--green);border-radius:1px;transition:width .3s}
-
-/* ── UPGRADE BUTTONS ── */
-.upg-btn{background:var(--panel);border:1px solid var(--border);border-radius:6px;
-  padding:5px 8px;cursor:pointer;transition:all .15s;font-size:10px}
-.upg-btn:hover{border-color:var(--purple);background:#0d0d1f}
-.upg-btn.locked{opacity:0.3;cursor:not-allowed}
-.upg-btn.locked:hover{border-color:var(--border);background:var(--panel)}
-.upg-btn.bought{border-color:#1a3320;background:#0d1a10;cursor:default;opacity:0.5}
-.upg-name{color:var(--purple);font-weight:bold;font-size:11px}
-.upg-desc{color:var(--dim);font-size:10px;margin-top:2px}
-.upg-cost{color:var(--gold);font-size:10px;margin-top:2px}
-
-/* ── CENTER DISPLAY ── */
-#energy-display{text-align:center}
-#energy-value{font-size:36px;font-weight:bold;color:var(--green);
-  text-shadow:0 0 20px #00e87a44;transition:color .3s}
-#energy-label{font-size:11px;color:var(--dim);letter-spacing:2px}
-#eps-display{font-size:13px;color:#448844;margin-top:4px}
-
-/* ── CREATURE ── */
-#creature-container{position:relative;display:flex;align-items:center;
-  justify-content:center;flex:1;width:100%}
-#creature{font-size:80px;transition:all 1s;cursor:pointer;position:relative;z-index:2;
-  filter:drop-shadow(0 0 20px currentColor);animation:pulse 2s ease-in-out infinite}
-@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
-#creature.evolving{animation:evolve 1s ease-out!important}
-@keyframes evolve{0%{transform:scale(1)}50%{transform:scale(1.5) rotate(10deg)}100%{transform:scale(1)}}
-
-/* ── CLICK BUTTON ── */
-#click-btn{
-  width:120px;height:120px;border-radius:50%;
-  background:radial-gradient(circle,#003322,#001a11);
-  border:2px solid var(--green);cursor:pointer;
-  font-size:13px;color:var(--green);font-weight:bold;letter-spacing:1px;
-  transition:all .1s;box-shadow:0 0 20px #00e87a22;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
-#click-btn:hover{box-shadow:0 0 30px #00e87a44;border-color:#44ffaa}
-#click-btn:active{transform:scale(0.95);box-shadow:0 0 40px #00e87a66}
-#click-power{font-size:10px;color:#448844}
-
-/* ── PROGRESS BAR ── */
-#stage-progress-container{width:100%;max-width:320px}
-#stage-progress-label{display:flex;justify-content:space-between;
-  font-size:10px;color:var(--dim);margin-bottom:4px}
-#stage-progress{height:6px;background:var(--border);border-radius:3px;overflow:hidden}
-#stage-progress-fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--green));
-  border-radius:3px;transition:width .5s}
-
-/* ── DNA / TRAITS ── */
-#dna-display{font-size:12px;color:var(--blue);margin:4px 0}
-.trait-btn{background:var(--panel);border:1px solid var(--border);border-radius:6px;
-  padding:5px 8px;cursor:pointer;transition:all .15s;font-size:10px}
-.trait-btn:hover{border-color:var(--blue)}
-.trait-btn.bought{border-color:#113366;opacity:0.5;cursor:default}
-.trait-btn.locked{opacity:0.25;cursor:not-allowed}
-.trait-name{color:var(--blue);font-weight:bold;font-size:11px}
-.trait-desc{color:var(--dim);font-size:10px;margin-top:2px}
-.trait-cost{color:var(--blue);font-size:10px;margin-top:2px}
-
-/* ── STATS ── */
-.stat-row{display:flex;justify-content:space-between;font-size:10px;padding:2px 0}
-.stat-label{color:var(--dim)}
-.stat-val{color:var(--text)}
-
-/* ── PARTICLES ── */
-.particle{position:absolute;pointer-events:none;font-size:14px;font-weight:bold;
-  color:var(--green);animation:float-up .8s ease-out forwards;z-index:100}
-@keyframes float-up{0%{opacity:1;transform:translateY(0) scale(1)}
-  100%{opacity:0;transform:translateY(-60px) scale(0.5)}}
-
-/* ── ACHIEVEMENT TOAST ── */
-#toast{position:fixed;bottom:20px;right:20px;background:linear-gradient(135deg,#1a1a33,#2a1a44);
-  border:1px solid var(--purple);border-radius:8px;padding:10px 16px;
-  font-size:12px;color:#dd88ff;opacity:0;transition:opacity .3s;
-  pointer-events:none;z-index:1000;max-width:220px}
-#toast.show{opacity:1}
-#toast-title{font-weight:bold;font-size:13px;margin-bottom:2px}
-
-/* ── EVOLVE FLASH ── */
-#evolve-flash{position:fixed;inset:0;pointer-events:none;z-index:500;
-  opacity:0;background:radial-gradient(circle,var(--purple) 0%,transparent 70%);
-  transition:opacity .1s}
-#evolve-flash.active{opacity:0.3}
-
-/* ── TABS (right panel) ── */
-#tabs{display:flex;gap:4px;margin-bottom:6px}
-.tab{flex:1;padding:4px;background:var(--border);border:1px solid var(--border);
-  border-radius:4px;cursor:pointer;font-size:10px;text-align:center;color:var(--dim)}
-.tab.active{background:#1a1a33;border-color:var(--purple);color:var(--text)}
-.tab-content{display:none}
-.tab-content.active{display:flex;flex-direction:column;gap:6px}
-
-/* scrollbar */
+</script>
+<style>
+.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;vertical-align:middle}
+body{background-color:#050505;color:#dce4e4;overflow-x:hidden}
+body{min-height:max(884px,100dvh)}
+.glass-card{background:rgba(10,11,30,0.6);backdrop-filter:blur(12px);border:1px solid rgba(116,245,255,0.1);transition:all 0.3s cubic-bezier(0.4,0,0.2,1)}
+.glass-card:hover{border-color:rgba(116,245,255,0.4);box-shadow:inset 0 0 15px rgba(0,242,255,0.1)}
+.energy-cell{position:relative;overflow:hidden;border:1px solid rgba(116,245,255,0.4)}
+.energy-cell::after{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(116,245,255,0.2),transparent);transition:0.5s}
+.energy-cell:hover::after{left:100%}
+.biolume-glow{box-shadow:0 0 20px rgba(0,219,231,0.3)}
+.progress-fill{background:linear-gradient(90deg,#004f54 0%,#00dbe7 100%);box-shadow:0 0 10px rgba(0,219,231,0.6)}
+.hex-node{clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);transition:all 0.4s cubic-bezier(0.4,0,0.2,1)}
+.hex-node:hover{transform:scale(1.08)}
+.hex-bg{clip-path:polygon(25% 0%,75% 0%,100% 50%,75% 100%,25% 100%,0% 50%)}
+.bioluminescent-pulse{animation:bpulse 4s infinite ease-in-out}
+@keyframes bpulse{0%,100%{opacity:.7;filter:drop-shadow(0 0 5px rgba(121,255,91,0.4))}50%{opacity:1;filter:drop-shadow(0 0 15px rgba(121,255,91,0.8))}}
+.pulse-animation{animation:patm 3s infinite ease-in-out}
+@keyframes patm{0%,100%{opacity:.7}50%{opacity:1}}
+.cosmic-void{background:radial-gradient(circle at center,#0d1515 0%,#050505 100%);overflow:hidden;position:relative}
+.starfield{position:fixed;width:200%;height:200%;background-image:radial-gradient(white,rgba(255,255,255,0) 2px);background-size:100px 100px;animation:drift 120s linear infinite;opacity:.2;pointer-events:none;z-index:0}
+@keyframes drift{from{transform:translate(-25%,-25%) rotate(0deg)}to{transform:translate(0,0) rotate(5deg)}}
+.essence-glow{filter:drop-shadow(0 0 30px rgba(116,245,255,0.4)) drop-shadow(0 0 60px rgba(223,183,255,0.2));animation:pglow 4s ease-in-out infinite}
+@keyframes pglow{0%,100%{transform:scale(1);opacity:.8}50%{transform:scale(1.05);opacity:1}}
+.nebula{position:fixed;border-radius:50%;filter:blur(100px);z-index:0;opacity:.15}
+.floating{animation:float 6s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-20px)}}
+.transcend-button{transition:all 0.5s cubic-bezier(0.4,0,0.2,1);background:linear-gradient(135deg,rgba(116,245,255,0.1),rgba(223,183,255,0.1));border:1px solid rgba(116,245,255,0.3)}
+.transcend-button:hover{box-shadow:0 0 40px rgba(116,245,255,0.4),inset 0 0 20px rgba(223,183,255,0.2);border-color:#74f5ff;transform:translateY(-4px) scale(1.02)}
+.particle{position:fixed;pointer-events:none;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:#79ff5b;animation:floatup .9s ease-out forwards;z-index:200}
+@keyframes floatup{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-70px)}}
+.page{display:none}.page.active{display:block}
+.nav-tab{transition:all .2s}
+.locked-card{opacity:.35;filter:grayscale(.7)}
+.locked-card .energy-cell{pointer-events:none}
 ::-webkit-scrollbar{width:4px}
-::-webkit-scrollbar-track{background:var(--panel)}
-::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
-
-/* ── PRESTIGE OVERLAY ── */
-#prestige-overlay{position:fixed;inset:0;background:#000000cc;z-index:800;
-  display:none;align-items:center;justify-content:center}
-#prestige-overlay.show{display:flex}
-#prestige-modal{background:#0d0d1a;border:1px solid var(--purple);border-radius:12px;
-  padding:24px;max-width:360px;width:90%;text-align:center}
-#prestige-modal h2{color:var(--gold);font-size:20px;margin-bottom:8px}
-#prestige-modal p{color:var(--dim);font-size:12px;margin-bottom:16px;line-height:1.6}
-#prestige-confirm{padding:10px 24px;background:linear-gradient(135deg,#330055,#660099);
-  border:1px solid var(--purple);border-radius:6px;cursor:pointer;
-  color:#dd88ff;font-size:14px;margin:4px}
-#prestige-cancel{padding:10px 24px;background:var(--border);
-  border:1px solid var(--dim);border-radius:6px;cursor:pointer;
-  color:var(--dim);font-size:14px;margin:4px}
+::-webkit-scrollbar-track{background:#080f10}
+::-webkit-scrollbar-thumb{background:#3a494b;border-radius:2px}
+::-webkit-scrollbar-thumb:hover{background:#74f5ff}
+#toast{position:fixed;bottom:80px;right:16px;background:rgba(13,21,21,0.95);backdrop-filter:blur(12px);border:1px solid rgba(223,183,255,0.4);border-radius:8px;padding:12px 16px;font-family:'JetBrains Mono',monospace;font-size:12px;color:#dfb7ff;opacity:0;transition:opacity .3s;pointer-events:none;z-index:1000;max-width:240px}
+#toast.show{opacity:1}
+#flash-overlay{position:fixed;inset:0;background:white;pointer-events:none;opacity:0;z-index:100;transition:opacity 2s}
 </style>
 </head>
-<body>
+<body class="font-body-md selection:bg-primary-container/30 text-on-surface">
 
-<div id="header">
-  <div id="title">PRIMORDIAL RISE</div>
-  <div id="stage-name">Primordial Soup</div>
-  <div id="header-right">
-    <div class="header-stat">Transcendences: <span id="prestige-count">0</span></div>
-    <div class="header-stat">Essence: <span id="essence-display">0</span></div>
-    <button id="prestige-btn" onclick="showPrestigeModal()">✦ TRANSCEND</button>
+<!-- ═══ HEADER ═══ -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-gutter h-16 bg-surface-container-lowest/60 backdrop-blur-xl border-b border-outline-variant/20 shadow-[inset_0_0_15px_rgba(0,242,255,0.1)]">
+  <div class="flex items-center gap-3">
+    <span class="material-symbols-outlined text-primary-fixed-dim animate-pulse" style="font-variation-settings:'FILL' 1">bolt</span>
+    <h1 class="font-display-lg text-headline-md text-primary-fixed drop-shadow-[0_0_8px_rgba(0,219,231,0.6)]">Primordial Rise</h1>
   </div>
-</div>
-
-<div id="main">
-  <!-- LEFT: Generators -->
-  <div id="left-panel">
-    <div class="panel-title">Generators</div>
-    <div id="gen-list"></div>
+  <div class="flex items-center gap-4">
+    <div class="hidden md:flex gap-6">
+      <button onclick="switchPage('evolution')" class="font-label-caps text-label-caps text-primary-fixed-dim hover:text-primary-fixed transition-colors duration-300">Evolution</button>
+      <button onclick="switchPage('dna')" class="font-label-caps text-label-caps text-on-surface-variant hover:text-primary-fixed transition-colors duration-300">DNA Lab</button>
+      <button onclick="switchPage('civilization')" class="font-label-caps text-label-caps text-on-surface-variant hover:text-primary-fixed transition-colors duration-300">Civilization</button>
+      <button onclick="switchPage('transcendence')" class="font-label-caps text-label-caps text-on-surface-variant hover:text-primary-fixed transition-colors duration-300">Transcendence</button>
+    </div>
+    <div class="bg-surface-container-high px-4 py-1 rounded-full border border-primary-fixed/20">
+      <span class="font-label-caps text-label-caps text-primary-fixed" id="header-energy">0 Energy</span>
+    </div>
   </div>
+</header>
 
-  <!-- CENTER: Core game -->
-  <div id="center">
-    <div id="energy-display">
-      <div id="energy-value">0</div>
-      <div id="energy-label">ENERGY</div>
-      <div id="eps-display">0 /sec</div>
-    </div>
+<!-- ═══ EVOLUTION PAGE ═══ -->
+<main id="page-evolution" class="page active pt-24 pb-32 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto">
 
-    <div id="creature-container">
-      <canvas id="bg-canvas" style="position:absolute;inset:0;width:100%;height:100%"></canvas>
-      <div id="creature">🌊</div>
-    </div>
-
-    <div id="stage-progress-container">
-      <div id="stage-progress-label">
-        <span id="stage-label-left">Stage 1</span>
-        <span id="stage-label-right"></span>
+  <!-- Stage + Harvest + Multiplier -->
+  <section class="mb-10 grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-2 glass-card p-6 rounded-xl relative overflow-hidden">
+      <div class="absolute top-0 right-0 p-4 opacity-10">
+        <span class="material-symbols-outlined text-[120px]">account_tree</span>
       </div>
-      <div id="stage-progress"><div id="stage-progress-fill" style="width:0%"></div></div>
+      <div class="relative z-10">
+        <div class="flex justify-between items-end mb-4">
+          <div>
+            <p class="font-label-caps text-label-caps text-on-surface-variant mb-1">CURRENT STAGE</p>
+            <h2 id="stage-title" class="font-headline-lg text-headline-lg text-primary">Primordial Soup</h2>
+          </div>
+          <div class="text-right">
+            <p id="next-stage-label" class="font-label-caps text-label-caps text-secondary-fixed mb-1">NEXT: ORGANIC MOLECULES</p>
+            <p id="stage-pct" class="font-body-md text-body-md text-on-surface-variant">0% Synced</p>
+          </div>
+        </div>
+        <div class="w-full h-3 bg-surface-container-lowest rounded-full overflow-hidden border border-outline-variant/30">
+          <div id="stage-bar" class="progress-fill h-full transition-all duration-1000 ease-out relative" style="width:0%">
+            <div class="absolute right-0 top-0 h-full w-1 bg-white shadow-[0_0_10px_#fff]"></div>
+          </div>
+        </div>
+        <!-- Harvest button inline -->
+        <div class="mt-5 flex items-center gap-4">
+          <button id="harvest-btn" onclick="handleClick(event)"
+            class="energy-cell flex items-center gap-3 px-6 py-3 rounded-lg bg-primary-fixed/5 hover:bg-primary-fixed/15 transition-all active:scale-95">
+            <span class="material-symbols-outlined text-primary-fixed text-2xl" style="font-variation-settings:'FILL' 1">bolt</span>
+            <span class="font-label-caps text-label-caps text-primary-fixed">HARVEST ENERGY</span>
+            <span id="click-power-label" class="font-body-md text-body-md text-outline">+1</span>
+          </button>
+          <div>
+            <p class="font-label-caps text-label-caps text-outline">ENERGY/SEC</p>
+            <p id="eps-label" class="font-headline-md text-headline-md text-secondary-fixed">0</p>
+          </div>
+        </div>
+      </div>
     </div>
+    <div class="glass-card p-6 rounded-xl flex flex-col justify-center border-l-4 border-l-secondary-fixed/50">
+      <p class="font-label-caps text-label-caps text-on-surface-variant mb-2">GLOBAL MULTIPLIER</p>
+      <div class="flex items-baseline gap-2">
+        <span id="global-mult-label" class="font-display-lg text-[40px] text-secondary-fixed">x1.0</span>
+        <span class="material-symbols-outlined text-secondary-fixed animate-bounce text-sm">trending_up</span>
+      </div>
+      <p class="font-body-md text-body-md text-outline mt-2 italic" id="essence-bonus-label">Essence bonus: +0%</p>
+      <div class="mt-4 pt-4 border-t border-outline-variant/20">
+        <p class="font-label-caps text-label-caps text-outline">TOTAL HARVESTED</p>
+        <p id="total-energy-label" class="font-body-lg text-body-lg text-primary-fixed">0</p>
+      </div>
+    </div>
+  </section>
 
-    <button id="click-btn" onclick="handleClick(event)">
-      <span style="font-size:20px">⚡</span>
-      <span>HARVEST</span>
-      <span id="click-power">+1 energy</span>
-    </button>
+  <!-- Generators Grid -->
+  <section id="gen-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"></section>
+
+  <!-- Atmosphere -->
+  <div class="fixed inset-0 pointer-events-none -z-10 overflow-hidden">
+    <div class="absolute top-1/4 -left-20 w-96 h-96 bg-primary-fixed/5 blur-[120px] rounded-full pulse-animation"></div>
+    <div class="absolute bottom-1/4 -right-20 w-[500px] h-[500px] bg-secondary-fixed/5 blur-[150px] rounded-full pulse-animation" style="animation-delay:1.5s"></div>
+    <div class="absolute top-[20%] left-[10%] opacity-10">
+      <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuBl1KYVklzI7d22AOUfEcEqtttiuFi4mDXmy6NAnxtB_SOmA3Ugfo6oEWmshoRh1sH-YPwZ8mlunV2z4jtHBWHgYiNeOzi2LSkTX9NaJaXFWCkhJ6WTtN3PbEbyVJ1vZ8G_uQFf59p_lP5PYp0jl_l2vOE0xjj7r7iWl5eutdps8hVFlM1XDUWCevdrypYKhC47w7ygpvMMB5BxOd4fCMHhSBTA-0RRRvjP87lowUj3uOxspeP3PsRpTM5Rj7hZq1MMPMjLdNZtp1c"
+        alt="" class="w-48 h-48 object-cover rounded-full mix-blend-screen pulse-animation"/>
+    </div>
+    <div class="absolute bottom-[10%] right-[15%] opacity-10">
+      <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuDATq8z1w-Eqq9hrAv2fQzhmjAF-7G_4bhEOk-V2UNOGe6VacZ8OFJE0GTtz0ZdfHwesqXMtknjtZswI62KPr4UxzcEpaXSQ3jULGSnigEOQIptD_LlYTtJWUGm64UNFYL64AJYLhdT4M8v-07VxN8HJiyT6h-_LJ_0QL7eZQ4zdv-LjSLpQYaIlulYH0cgHtv_2TT7lFxB3SsIE-0VksClXKJQzw_j3hc6gLhW1TR2DdeBfpRpqns3tFQIM8X0mfRqf7scPeaCpDg"
+        alt="" class="w-64 h-64 object-cover rounded-full mix-blend-screen" style="animation:patm 5s infinite ease-in-out"/>
+    </div>
   </div>
+</main>
 
-  <!-- RIGHT: Upgrades + Traits + Stats -->
-  <div id="right-panel">
-    <div id="tabs">
-      <div class="tab active" onclick="switchTab('upgrades')">Upgrades</div>
-      <div class="tab" onclick="switchTab('traits')">Traits</div>
-      <div class="tab" onclick="switchTab('stats')">Stats</div>
-    </div>
-    <div id="tab-upgrades" class="tab-content active">
-      <div id="upg-list"></div>
-    </div>
-    <div id="tab-traits" class="tab-content">
-      <div id="dna-display">🧬 DNA: <span id="dna-value">0</span></div>
-      <div id="trait-list"></div>
-    </div>
-    <div id="tab-stats" class="tab-content">
-      <div id="stats-list"></div>
-    </div>
-  </div>
-</div>
+<!-- ═══ DNA LAB PAGE ═══ -->
+<main id="page-dna" class="page pt-24 pb-32 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto">
+  <canvas id="dnaCanvas" class="fixed top-0 left-0 w-full h-full -z-10 opacity-30 pointer-events-none"></canvas>
 
-<div id="toast">
-  <div id="toast-title"></div>
-  <div id="toast-body"></div>
-</div>
-<div id="evolve-flash"></div>
-
-<div id="prestige-overlay">
-  <div id="prestige-modal">
-    <h2>✦ TRANSCENDENCE ✦</h2>
-    <p id="prestige-text"></p>
+  <div class="mb-12 text-center md:text-left flex flex-col md:flex-row md:items-end justify-between gap-6">
     <div>
-      <button id="prestige-confirm" onclick="doPrestige()">Transcend</button>
-      <button id="prestige-cancel" onclick="hidePrestigeModal()">Not Yet</button>
+      <h2 class="font-headline-lg text-headline-lg text-tertiary-fixed mb-2">DNA Lab</h2>
+      <p class="text-on-surface-variant max-w-md">Alter your genetic structure to ensure the survival of your species. Permanent upgrades persist through extinction events.</p>
+    </div>
+    <div class="glass-card p-4 rounded-xl flex items-center gap-6">
+      <div class="text-right">
+        <p class="font-label-caps text-label-caps text-outline">Available DNA</p>
+        <p id="dna-value" class="font-headline-md text-headline-md text-secondary-fixed">0 <span class="text-body-md">pts</span></p>
+      </div>
+      <div class="h-12 w-[1px] bg-outline-variant/30"></div>
+      <div class="text-right">
+        <p class="font-label-caps text-label-caps text-outline">DNA/sec</p>
+        <p id="dna-rate-label" class="font-body-md text-body-md text-secondary-fixed-dim">0.00</p>
+      </div>
     </div>
   </div>
-</div>
+
+  <!-- Trait node detail (right panel, desktop) -->
+  <div class="relative py-4">
+    <div id="trait-detail" class="hidden lg:block absolute right-0 top-0 w-80 glass-card p-6 rounded-xl border-l-4 border-l-secondary-fixed shadow-2xl z-10">
+      <div class="flex justify-between items-start mb-4">
+        <span id="td-tier" class="font-label-caps text-label-caps px-2 py-1 bg-secondary-fixed/10 text-secondary-fixed border border-secondary-fixed/20 rounded">TRAIT</span>
+        <span class="material-symbols-outlined text-outline">info</span>
+      </div>
+      <h3 id="td-name" class="font-headline-md text-headline-md text-primary-fixed mb-2">Select a trait</h3>
+      <p id="td-desc" class="text-on-surface-variant text-body-md mb-6 leading-relaxed">Hover or tap a hex node to view details.</p>
+      <div class="space-y-4 mb-8">
+        <div class="flex justify-between text-label-caps font-label-caps">
+          <span class="text-outline">Cost</span>
+          <span id="td-cost" class="text-primary-fixed">—</span>
+        </div>
+        <div class="flex justify-between text-label-caps font-label-caps">
+          <span class="text-outline">Status</span>
+          <span id="td-status" class="text-secondary-fixed">—</span>
+        </div>
+      </div>
+      <button id="td-btn" onclick="buyTraitFromDetail()"
+        class="w-full py-4 glass-card border-secondary-fixed/50 hover:bg-secondary-fixed/10 text-secondary-fixed font-label-caps text-label-caps transition-all flex items-center justify-center gap-2 group">
+        <span class="material-symbols-outlined group-hover:rotate-180 transition-transform">science</span>
+        <span id="td-btn-label">SELECT A TRAIT</span>
+      </button>
+    </div>
+
+    <!-- Hex grid -->
+    <div id="trait-grid" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4 max-w-4xl mx-auto lg:mx-0"></div>
+  </div>
+
+  <!-- Lab Data -->
+  <div class="mt-16 grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="glass-card p-5 rounded-lg">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-2 h-2 rounded-full bg-secondary-fixed animate-ping"></div>
+        <h4 class="font-label-caps text-label-caps text-tertiary-fixed">GENE SEQUENCER</h4>
+      </div>
+      <div class="space-y-2" id="sequencer-bars"></div>
+    </div>
+    <div class="glass-card p-5 rounded-lg border-dashed border-outline-variant/40">
+      <div class="flex items-center gap-3 mb-4">
+        <span class="material-symbols-outlined text-primary-fixed-dim text-sm">radar</span>
+        <h4 class="font-label-caps text-label-caps text-tertiary-fixed">MUTATION PROBABILITY</h4>
+      </div>
+      <div class="flex items-center justify-center py-2">
+        <div class="text-center">
+          <p id="mutation-pct" class="text-headline-md font-headline-md text-primary-fixed">0.0<span class="text-body-md">%</span></p>
+          <p class="text-label-caps text-[10px] text-outline">DRIFT COEFFICIENT</p>
+        </div>
+      </div>
+    </div>
+    <div class="glass-card p-5 rounded-lg overflow-hidden relative group">
+      <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuAipTjhpymAsePQL6GPXIl1PtiJwxKK_Wa439CibYwIp5U7LNOe038YqXWi0adu2dve0KRz2etGJcqJ51d9KOcSg3ajA495OZUKD-MKk2226D08Y_wN_uvyL00gULSx0G1BM2q1KF_6mTSvyZpzI6f39Omt8aW2WAEantz89USn9B4Xc7pyE7K2qUw2ntUC5Ya3RrMR9Rlq1a5tkTMjQghR-P50Vtn_TYTMJID1vPLcSaheh9M9Fq6-kK-02HS_fnqdkRfVwitqA-Q"
+        alt="" class="absolute inset-0 w-full h-full object-cover opacity-20 transition-transform duration-700 group-hover:scale-110"/>
+      <div class="relative z-10">
+        <h4 class="font-label-caps text-label-caps text-tertiary-fixed mb-2">LATEST SPECIMEN</h4>
+        <p id="specimen-id" class="text-body-md text-on-surface-variant font-mono">ID: X-001-ALPHA</p>
+        <p id="specimen-status" class="text-label-caps text-[10px] text-secondary-fixed mt-4">AWAITING EVOLUTION</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ═══ CIVILIZATION PAGE ═══ -->
+<main id="page-civilization" class="page pt-24 pb-32 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto">
+  <div class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <div>
+      <h2 class="font-headline-lg text-headline-lg text-primary mb-2">Civilization Archive</h2>
+      <p class="text-on-surface-variant">Upgrades, achievements, and the record of your evolution.</p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
+    <!-- Upgrades -->
+    <div class="xl:col-span-2">
+      <p class="font-label-caps text-label-caps text-outline mb-4">RESEARCH UPGRADES</p>
+      <div id="upg-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </div>
+    <!-- Achievements + Stats -->
+    <div class="space-y-6">
+      <div class="glass-card p-5 rounded-xl">
+        <p class="font-label-caps text-label-caps text-outline mb-4">STATS</p>
+        <div id="stats-block" class="space-y-2"></div>
+      </div>
+      <div class="glass-card p-5 rounded-xl">
+        <p class="font-label-caps text-label-caps text-outline mb-4">ACHIEVEMENTS</p>
+        <div id="ach-block" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ═══ TRANSCENDENCE PAGE ═══ -->
+<main id="page-transcendence" class="page cosmic-void min-h-screen pt-24 pb-32">
+  <div class="starfield"></div>
+  <div class="nebula w-[800px] h-[800px] bg-primary-fixed -top-1/4 -left-1/4"></div>
+  <div class="nebula w-[600px] h-[600px] bg-tertiary-fixed-dim -bottom-1/4 -right-1/4"></div>
+
+  <div class="relative z-10 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto h-full flex flex-col items-center justify-center">
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-8 w-full items-center">
+      <!-- Left stats -->
+      <div class="md:col-span-3 space-y-6 order-2 md:order-1">
+        <div class="glass-card p-6 rounded-xl space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="font-label-caps text-label-caps text-outline">Evolutionary Stage</span>
+            <span id="tx-stage-tier" class="font-body-md text-primary-fixed">Stage 1</span>
+          </div>
+          <div class="h-1 w-full bg-surface-container-highest rounded-full overflow-hidden">
+            <div id="tx-stage-bar" class="h-full bg-primary-fixed shadow-[0_0_10px_#74f5ff]" style="width:0%"></div>
+          </div>
+          <p id="tx-stage-desc" class="font-body-md text-on-surface-variant leading-relaxed">Your organism is still taking its first steps.</p>
+        </div>
+        <div class="glass-card p-6 rounded-xl space-y-2 border-l-4 border-l-tertiary-fixed-dim">
+          <h3 class="font-label-caps text-label-caps text-tertiary-fixed-dim">Current Multiplier</h3>
+          <div id="tx-mult" class="text-[40px] font-display-lg text-white">x1.0</div>
+          <p class="text-body-md text-outline">Across all evolutionary branches</p>
+        </div>
+        <div class="glass-card p-6 rounded-xl space-y-2">
+          <h3 class="font-label-caps text-label-caps text-outline">Total Transcendences</h3>
+          <div id="tx-count" class="text-[32px] font-display-lg text-primary-fixed">0</div>
+          <p class="text-body-md text-outline">Essence per transcendence: <span id="tx-essence-per" class="text-tertiary-fixed-dim">+1</span></p>
+        </div>
+      </div>
+
+      <!-- Center crystal -->
+      <div class="md:col-span-6 flex flex-col items-center justify-center order-1 md:order-2 py-12">
+        <div class="relative w-64 h-64 md:w-80 md:h-80 floating">
+          <div class="absolute inset-0 bg-gradient-to-tr from-primary-fixed via-tertiary-fixed-dim to-secondary-fixed opacity-20 blur-3xl animate-pulse"></div>
+          <div class="relative w-full h-full essence-glow flex items-center justify-center">
+            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuDAoBin1luhvRIhu28n2S6_JNeDqRyWNPIb3VxrNrRWkD5i4p699obCZ7Z2ChZNAD322wWyXexWULS2h3y1LQRvUwInnXU14HLGzmqeA1loLH8DLd2gAsJzkfhpjcAIDfq_NPwIQaqh2Jtkdf0CcOvlX1jHhbF3x_TkVXmP0KNp0qwuvwoqrgL-CSQLHUnow11J8mCGHZgszEElMp3ieXv9ohbkPSUwqHNNIBks2OKVEXt-lGUcyFxQJSFQeD_isGf7OXrM7XorI7o"
+              alt="Essence Crystal" class="w-full h-full object-contain filter drop-shadow-[0_0_20px_rgba(116,245,255,0.8)]"/>
+          </div>
+        </div>
+        <div class="mt-12 text-center space-y-4">
+          <h2 class="font-display-lg text-display-lg text-white tracking-widest uppercase">The Great Ascent</h2>
+          <div class="flex flex-col items-center">
+            <span class="font-label-caps text-label-caps text-outline mb-1">Pending Cosmic Essence</span>
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-secondary-fixed text-headline-lg">temp_preferences_custom</span>
+              <span id="tx-pending-essence" class="font-display-lg text-headline-lg text-secondary-fixed drop-shadow-[0_0_10px_rgba(121,255,91,0.4)]">0</span>
+            </div>
+          </div>
+          <p id="tx-not-ready" class="text-outline text-body-md italic">Reach the Transcendent stage to unlock the Great Ascent.</p>
+        </div>
+      </div>
+
+      <!-- Right perks + button -->
+      <div class="md:col-span-3 space-y-6 order-3">
+        <div class="glass-card p-6 rounded-xl space-y-6">
+          <h3 class="font-label-caps text-label-caps text-primary-fixed text-center">Transcendence Perks</h3>
+          <ul class="space-y-4">
+            <li class="flex gap-3 items-start">
+              <span class="material-symbols-outlined text-tertiary-fixed-dim mt-0.5">auto_awesome</span>
+              <div>
+                <p class="font-label-caps text-label-caps text-on-surface">Dimensional Echo</p>
+                <p class="text-[11px] font-body-md text-outline">All DNA traits are permanent — they survive reset</p>
+              </div>
+            </li>
+            <li class="flex gap-3 items-start">
+              <span class="material-symbols-outlined text-primary-fixed mt-0.5">speed</span>
+              <div>
+                <p class="font-label-caps text-label-caps text-on-surface">Essence Multiplier</p>
+                <p class="text-[11px] font-body-md text-outline">Each Essence = +10% to all production, forever</p>
+              </div>
+            </li>
+            <li class="flex gap-3 items-start">
+              <span class="material-symbols-outlined text-secondary-fixed mt-0.5">recycling</span>
+              <div>
+                <p class="font-label-caps text-label-caps text-on-surface">Ancestral Memory</p>
+                <p class="text-[11px] font-body-md text-outline">Unlock trait: each cycle starts smarter</p>
+              </div>
+            </li>
+          </ul>
+          <button id="transcend-btn" onclick="triggerTranscendence()"
+            class="transcend-button w-full py-6 rounded-xl flex flex-col items-center gap-1 group relative overflow-hidden opacity-40 cursor-not-allowed"
+            disabled>
+            <span class="font-display-lg text-headline-md text-primary-fixed group-hover:scale-110 transition-transform duration-500">TRANSCEND</span>
+            <span class="font-label-caps text-label-caps text-outline group-hover:text-primary-fixed transition-colors">Surrender Physical Form</span>
+            <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000"></div>
+          </button>
+        </div>
+        <p class="text-center font-body-md text-[12px] text-outline italic">"Evolution is not a destination, but a frequency shift."</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ═══ BOTTOM NAV ═══ -->
+<nav class="fixed bottom-0 left-0 right-0 w-full z-50 h-16 flex items-stretch bg-surface-container-lowest border-t border-outline-variant/30 shadow-[0_-4px_20px_rgba(0,0,0,0.5)]">
+  <button id="nav-evolution" onclick="switchPage('evolution')" class="nav-tab flex-1 flex flex-col items-center justify-center gap-1 text-primary-fixed bg-primary-fixed/10 border-t-2 border-primary-fixed transition-all">
+    <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1">account_tree</span>
+    <span class="font-label-caps text-label-caps">Evolution</span>
+  </button>
+  <button id="nav-dna" onclick="switchPage('dna')" class="nav-tab flex-1 flex flex-col items-center justify-center gap-1 text-on-surface-variant hover:text-primary-fixed hover:bg-primary-fixed/5 transition-all">
+    <span class="material-symbols-outlined">science</span>
+    <span class="font-label-caps text-label-caps">DNA Lab</span>
+  </button>
+  <button id="nav-civilization" onclick="switchPage('civilization')" class="nav-tab flex-1 flex flex-col items-center justify-center gap-1 text-on-surface-variant hover:text-primary-fixed hover:bg-primary-fixed/5 transition-all">
+    <span class="material-symbols-outlined">public</span>
+    <span class="font-label-caps text-label-caps">Civilization</span>
+  </button>
+  <button id="nav-transcendence" onclick="switchPage('transcendence')" class="nav-tab flex-1 flex flex-col items-center justify-center gap-1 text-on-surface-variant hover:text-primary-fixed hover:bg-primary-fixed/5 transition-all">
+    <span class="material-symbols-outlined">auto_awesome</span>
+    <span class="font-label-caps text-label-caps">Transcendence</span>
+  </button>
+</nav>
+
+<div id="toast"><div id="toast-title" class="font-label-caps text-label-caps mb-1"></div><div id="toast-body" class="text-[11px] text-on-surface-variant"></div></div>
+<div id="flash-overlay"></div>
 
 <script>
-// ═══════════════════════════════════════════════════════
+// ══════════════════════════════════════════════
 // STATIC DATA
-// ═══════════════════════════════════════════════════════
+// ══════════════════════════════════════════════
 
 const STAGES = [
-  { name:"Primordial Soup",   emoji:"🌊", threshold:0,       color:"#2a6b8a", bg:"#050a10" },
-  { name:"Organic Molecules", emoji:"⚗️",  threshold:100,     color:"#3a8a4a", bg:"#050f08" },
-  { name:"First Cell",        emoji:"🔬", threshold:1e4,     color:"#4aaa5a", bg:"#041208" },
-  { name:"Cell Division",     emoji:"🫧", threshold:1e6,     color:"#5abb5a", bg:"#041408" },
-  { name:"Cell Colony",       emoji:"🦠", threshold:1e8,     color:"#6acc4a", bg:"#05150a" },
-  { name:"Sea Life",          emoji:"🐟", threshold:1e11,    color:"#4a9acc", bg:"#050a18" },
-  { name:"Land Creature",     emoji:"🦎", threshold:1e14,    color:"#8aaa4a", bg:"#0a100a" },
-  { name:"Dominant Species",  emoji:"🦁", threshold:1e17,    color:"#ddaa22", bg:"#12100a" },
-  { name:"Intelligent Being", emoji:"🧠", threshold:1e20,    color:"#aa44dd", bg:"#0f0818" },
-  { name:"Civilization",      emoji:"🏙️", threshold:1e24,    color:"#4488ff", bg:"#050818" },
-  { name:"Space Faring",      emoji:"🚀", threshold:1e28,    color:"#88ccff", bg:"#050510" },
-  { name:"Transcendent",      emoji:"✨", threshold:1e33,    color:"#ffd700", bg:"#0f0f00" },
+  {name:"Primordial Soup",     threshold:0,    next:"ORGANIC MOLECULES",  desc:"Your chemistry stirs in the ancient ocean."},
+  {name:"Organic Molecules",   threshold:100,  next:"FIRST CELL",         desc:"Complex molecules begin self-organizing."},
+  {name:"First Cell",          threshold:1e4,  next:"CELL DIVISION",      desc:"A membrane encloses the machinery of life."},
+  {name:"Cell Division",       threshold:1e6,  next:"CELL COLONY",        desc:"Replication accelerates — life multiplies."},
+  {name:"Cell Colony",         threshold:1e8,  next:"SEA LIFE",           desc:"Cooperation emerges between cells."},
+  {name:"Sea Life",            threshold:1e11, next:"LAND CREATURE",      desc:"Complex organisms roam the primordial ocean."},
+  {name:"Land Creature",       threshold:1e14, next:"DOMINANT SPECIES",   desc:"Life claims a new domain — the land."},
+  {name:"Dominant Species",    threshold:1e17, next:"INTELLIGENT BEING",  desc:"You stand at the top of the food chain."},
+  {name:"Intelligent Being",   threshold:1e20, next:"CIVILIZATION",       desc:"Consciousness emerges. Tools. Language. Fire."},
+  {name:"Civilization",        threshold:1e24, next:"SPACE AGE",          desc:"Cities rise. Knowledge compounds."},
+  {name:"Space Age",           threshold:1e28, next:"TRANSCENDENT",       desc:"You reach beyond your world into the cosmos."},
+  {name:"Transcendent",        threshold:1e33, next:"ASCENSION",          desc:"Physical form is merely a suggestion now."},
 ];
 
-const PRESTIGE_THRESHOLD = 1e34;
-
 const GENERATORS = [
-  { id:"mitochondria", name:"Mitochondria",   emoji:"⚡", base:10,       prod:0.1,    desc:"Basic energy factory" },
-  { id:"ribosome",     name:"Ribosome",        emoji:"🔵", base:120,      prod:0.6,    desc:"Protein synthesis unit" },
-  { id:"membrane",     name:"Cell Membrane",   emoji:"🟢", base:1300,     prod:3,      desc:"Controls energy flow" },
-  { id:"nucleus",      name:"Nucleus",         emoji:"🟣", base:14000,    prod:15,     desc:"Central command" },
-  { id:"organelle",    name:"Organelle",       emoji:"🟡", base:2e5,      prod:80,     desc:"Specialized function" },
-  { id:"cluster",      name:"Cell Cluster",    emoji:"🟠", base:3.3e6,    prod:400,    desc:"Coordinated colony" },
-  { id:"tissue",       name:"Tissue",          emoji:"🔴", base:5.1e7,    prod:2000,   desc:"Multicellular matrix" },
-  { id:"organ",        name:"Organ",           emoji:"🫀", base:7.5e8,    prod:10000,  desc:"Functional system" },
-  { id:"organism",     name:"Organism",        emoji:"🌿", base:1.0e10,   prod:50000,  desc:"Full life form" },
-  { id:"ecosystem",    name:"Ecosystem",       emoji:"🌍", base:1.5e11,   prod:200000, desc:"Biome network" },
+  {id:"mitochondria", name:"Mitochondria",  icon:"electric_bolt",  iconFill:1, color:"primary-fixed",   base:10,    prod:.1,    desc:"The powerhouse of the cell. Generates high-yield ATP from glucose."},
+  {id:"ribosome",     name:"Ribosome",       icon:"grain",          iconFill:0, color:"tertiary-fixed",  base:120,   prod:.6,    desc:"Molecular machines responsible for protein synthesis and repair."},
+  {id:"membrane",     name:"Lipid Membrane", icon:"security",       iconFill:1, color:"secondary-fixed", base:1300,  prod:3,     desc:"Permeable barrier that filters environmental energy efficiently."},
+  {id:"nucleus",      name:"Nucleus",        icon:"hub",            iconFill:0, color:"primary-fixed",   base:14000, prod:15,    desc:"Central command coordinating all cellular operations."},
+  {id:"organelle",    name:"Organelle",      icon:"biotech",        iconFill:0, color:"tertiary-fixed",  base:2e5,   prod:80,    desc:"Specialized structures executing advanced cellular functions."},
+  {id:"cluster",      name:"Cell Cluster",   icon:"hive",           iconFill:0, color:"secondary-fixed", base:3.3e6, prod:400,   desc:"Coordinated colonies amplifying collective energy output."},
+  {id:"tissue",       name:"Tissue Matrix",  icon:"filter_vintage", iconFill:0, color:"primary-fixed",   base:5.1e7, prod:2000,  desc:"Multicellular arrays bound by extracellular scaffolding."},
+  {id:"organ",        name:"Organ System",   icon:"favorite",       iconFill:1, color:"tertiary-fixed",  base:7.5e8, prod:10000, desc:"Integrated systems distributing energy across vast biology."},
+  {id:"organism",     name:"Organism",       icon:"psychiatry",     iconFill:0, color:"secondary-fixed", base:1e10,  prod:50000, desc:"A complete life form harnessing planetary energy flows."},
+  {id:"ecosystem",    name:"Ecosystem",      icon:"public",         iconFill:1, color:"primary-fixed",   base:1.5e11,prod:200000,desc:"Biome-scale networks converting stellar radiation to energy."},
 ];
 
 const UPGRADES = [
-  // click power
-  { id:"c1", name:"Sharp Instincts",   cost:15,     type:"click",  mult:2,   desc:"Double click power" },
-  { id:"c2", name:"Focused Energy",    cost:2000,   type:"click",  mult:3,   desc:"Triple click power" },
-  { id:"c3", name:"Energy Burst",      cost:5e5,    type:"click",  mult:5,   desc:"5× click power" },
-  { id:"c4", name:"Quantum Touch",     cost:1e9,    type:"click",  mult:10,  desc:"10× click power" },
-  { id:"c5", name:"Cosmic Strike",     cost:1e14,   type:"click",  mult:20,  desc:"20× click power" },
-  // gen multipliers - mitochondria
-  { id:"m1", name:"Efficient Fusion",  cost:100,    type:"gen",   gen:"mitochondria", mult:2, desc:"2× Mitochondria output" },
-  { id:"m2", name:"Chain Reaction",    cost:5000,   type:"gen",   gen:"mitochondria", mult:4, desc:"4× Mitochondria output" },
-  // gen multipliers - ribosome
-  { id:"r1", name:"Rapid Assembly",    cost:2000,   type:"gen",   gen:"ribosome",   mult:2, desc:"2× Ribosome output" },
-  { id:"r2", name:"Mass Production",   cost:50000,  type:"gen",   gen:"ribosome",   mult:4, desc:"4× Ribosome output" },
-  // membrane
-  { id:"b1", name:"Selective Permeability", cost:30000, type:"gen", gen:"membrane", mult:2, desc:"2× Cell Membrane output" },
-  { id:"b2", name:"Fluid Mosaic",      cost:8e5,    type:"gen",   gen:"membrane",   mult:4, desc:"4× Cell Membrane output" },
-  // nucleus
-  { id:"n1", name:"DNA Supercoiling",  cost:4e5,    type:"gen",   gen:"nucleus",    mult:2, desc:"2× Nucleus output" },
-  { id:"n2", name:"Gene Expression",   cost:1e7,    type:"gen",   gen:"nucleus",    mult:4, desc:"4× Nucleus output" },
-  // organelle
-  { id:"o1", name:"Compartmentalization", cost:5e6, type:"gen",   gen:"organelle",  mult:2, desc:"2× Organelle output" },
-  { id:"o2", name:"Endosymbiosis",     cost:2e8,    type:"gen",   gen:"organelle",  mult:4, desc:"4× Organelle output" },
-  // global multipliers
-  { id:"g1", name:"Primordial Surge",  cost:1e6,    type:"global", mult:2,   desc:"2× all production" },
-  { id:"g2", name:"Life Force",        cost:1e9,    type:"global", mult:2,   desc:"2× all production" },
-  { id:"g3", name:"Evolutionary Leap", cost:1e13,   type:"global", mult:3,   desc:"3× all production" },
-  { id:"g4", name:"Cosmic Harmony",    cost:1e18,   type:"global", mult:5,   desc:"5× all production" },
-  { id:"g5", name:"Universal Constant",cost:1e24,   type:"global", mult:10,  desc:"10× all production" },
-  // click=1% production
-  { id:"x1", name:"Living Battery",   cost:1e7,     type:"clickpct", pct:0.01, desc:"Clicks = 1% of /sec" },
-  { id:"x2", name:"Energy Conduit",   cost:1e11,    type:"clickpct", pct:0.05, desc:"Clicks = 5% of /sec" },
-  { id:"x3", name:"Flux Capacitor",   cost:1e16,    type:"clickpct", pct:0.10, desc:"Clicks = 10% of /sec" },
+  {id:"c1",name:"Sharp Instincts",   cost:15,    type:"click",  mult:2,  desc:"Double click power",       icon:"touch_app"},
+  {id:"c2",name:"Focused Energy",    cost:2000,  type:"click",  mult:3,  desc:"Triple click power",       icon:"touch_app"},
+  {id:"c3",name:"Energy Burst",      cost:5e5,   type:"click",  mult:5,  desc:"5× click power",           icon:"flash_on"},
+  {id:"c4",name:"Quantum Touch",     cost:1e9,   type:"click",  mult:10, desc:"10× click power",          icon:"flash_on"},
+  {id:"c5",name:"Cosmic Strike",     cost:1e14,  type:"click",  mult:20, desc:"20× click power",          icon:"bolt"},
+  {id:"m1",name:"Efficient Fusion",  cost:100,   type:"gen",gen:"mitochondria",mult:2, desc:"2× Mitochondria output",  icon:"electric_bolt"},
+  {id:"m2",name:"Chain Reaction",    cost:5000,  type:"gen",gen:"mitochondria",mult:4, desc:"4× Mitochondria output",  icon:"electric_bolt"},
+  {id:"r1",name:"Rapid Assembly",    cost:2000,  type:"gen",gen:"ribosome",   mult:2, desc:"2× Ribosome output",      icon:"grain"},
+  {id:"r2",name:"Mass Production",   cost:50000, type:"gen",gen:"ribosome",   mult:4, desc:"4× Ribosome output",      icon:"grain"},
+  {id:"b1",name:"Selective Permeability",cost:30000,type:"gen",gen:"membrane",mult:2, desc:"2× Lipid Membrane output",icon:"security"},
+  {id:"b2",name:"Fluid Mosaic",      cost:8e5,   type:"gen",gen:"membrane",   mult:4, desc:"4× Lipid Membrane output",icon:"security"},
+  {id:"n1",name:"DNA Supercoiling",  cost:4e5,   type:"gen",gen:"nucleus",    mult:2, desc:"2× Nucleus output",       icon:"hub"},
+  {id:"n2",name:"Gene Expression",   cost:1e7,   type:"gen",gen:"nucleus",    mult:4, desc:"4× Nucleus output",       icon:"hub"},
+  {id:"o1",name:"Compartmentalization",cost:5e6, type:"gen",gen:"organelle",  mult:2, desc:"2× Organelle output",     icon:"biotech"},
+  {id:"o2",name:"Endosymbiosis",     cost:2e8,   type:"gen",gen:"organelle",  mult:4, desc:"4× Organelle output",     icon:"biotech"},
+  {id:"g1",name:"Primordial Surge",  cost:1e6,   type:"global",mult:2, desc:"2× all production",           icon:"trending_up"},
+  {id:"g2",name:"Life Force",        cost:1e9,   type:"global",mult:2, desc:"2× all production",           icon:"trending_up"},
+  {id:"g3",name:"Evolutionary Leap", cost:1e13,  type:"global",mult:3, desc:"3× all production",           icon:"upgrade"},
+  {id:"g4",name:"Cosmic Harmony",    cost:1e18,  type:"global",mult:5, desc:"5× all production",           icon:"upgrade"},
+  {id:"g5",name:"Universal Constant",cost:1e24,  type:"global",mult:10,desc:"10× all production",          icon:"all_inclusive"},
+  {id:"x1",name:"Living Battery",    cost:1e7,   type:"clickpct",pct:.01, desc:"Clicks = 1% of /sec rate",  icon:"battery_charging_full"},
+  {id:"x2",name:"Energy Conduit",    cost:1e11,  type:"clickpct",pct:.05, desc:"Clicks = 5% of /sec rate",  icon:"battery_charging_full"},
+  {id:"x3",name:"Flux Capacitor",    cost:1e16,  type:"clickpct",pct:.10, desc:"Clicks = 10% of /sec rate", icon:"battery_charging_full"},
 ];
 
 const TRAITS = [
-  { id:"t1", name:"Efficient Metabolism", dna:5,   desc:"+50% energy production",      type:"prod",  mult:1.5 },
-  { id:"t2", name:"Rapid Evolution",      dna:8,   desc:"+50% DNA generation",          type:"dna",   mult:1.5 },
-  { id:"t3", name:"Ancestral Memory",     dna:10,  desc:"+100% production per transcendence", type:"prestige", mult:2 },
-  { id:"t4", name:"Primal Hunger",        dna:12,  desc:"+100% click power",            type:"click", mult:2 },
-  { id:"t5", name:"Symbiosis",            dna:20,  desc:"2× all generator output",     type:"prod",  mult:2 },
-  { id:"t6", name:"Neural Network",       dna:30,  desc:"3× DNA generation",           type:"dna",   mult:3 },
-  { id:"t7", name:"Apex Predator",        dna:40,  desc:"4× click power",              type:"click", mult:4 },
-  { id:"t8", name:"Eternal Essence",      dna:60,  desc:"+1 essence per transcendence",type:"essence", bonus:1 },
-  { id:"t9", name:"Singularity",          dna:100, desc:"5× all production",           type:"prod",  mult:5 },
+  {id:"t1",name:"Efficient Metabolism",dna:5,  desc:"+50% energy production",       type:"prod",  mult:1.5, icon:"energy_program_saving"},
+  {id:"t2",name:"Rapid Evolution",     dna:8,  desc:"+50% DNA generation rate",     type:"dna",   mult:1.5, icon:"upgrade"},
+  {id:"t3",name:"Ancestral Memory",    dna:10, desc:"+100% production per transcendence",type:"prestige",mult:2,icon:"history_edu"},
+  {id:"t4",name:"Primal Hunger",       dna:12, desc:"+100% click power",            type:"click", mult:2,   icon:"touch_app"},
+  {id:"t5",name:"Symbiosis",           dna:20, desc:"2× all generator output",      type:"prod",  mult:2,   icon:"diversity_3"},
+  {id:"t6",name:"Neural Network",      dna:30, desc:"3× DNA generation rate",       type:"dna",   mult:3,   icon:"psychology"},
+  {id:"t7",name:"Apex Predator",       dna:40, desc:"4× click power",               type:"click", mult:4,   icon:"cruelty_free"},
+  {id:"t8",name:"Eternal Essence",     dna:60, desc:"+1 essence per transcendence", type:"essence",bonus:1, icon:"auto_awesome"},
+  {id:"t9",name:"Singularity",         dna:100,desc:"5× all production",            type:"prod",  mult:5,   icon:"all_inclusive"},
 ];
 
 const ACHIEVEMENTS = [
-  { id:"a1",  cond:s=>s.totalEnergy>=100,        name:"First Spark",         msg:"Harvested 100 energy" },
-  { id:"a2",  cond:s=>s.totalEnergy>=1e6,        name:"Life Finds a Way",    msg:"Harvested 1M energy" },
-  { id:"a3",  cond:s=>s.totalEnergy>=1e12,       name:"Billion Lives",       msg:"Harvested 1T energy" },
-  { id:"a4",  cond:s=>s.stage>=1,                name:"Organic Chemistry",   msg:"Reached Organic Molecules" },
-  { id:"a5",  cond:s=>s.stage>=3,                name:"Division Protocol",   msg:"Reached Cell Division" },
-  { id:"a6",  cond:s=>s.stage>=6,                name:"Out of the Water",    msg:"Reached Land Creature" },
-  { id:"a7",  cond:s=>s.stage>=9,                name:"Renaissance",         msg:"Reached Civilization" },
-  { id:"a8",  cond:s=>s.stage>=11,               name:"Beyond Limits",       msg:"Reached Transcendent stage" },
-  { id:"a9",  cond:s=>s.genCounts.mitochondria>=100,  name:"Powerhouse",    msg:"100 Mitochondria" },
-  { id:"a10", cond:s=>s.genCounts.ecosystem>=1,       name:"World Builder",  msg:"First Ecosystem" },
-  { id:"a11", cond:s=>s.prestigeCount>=1,             name:"Born Again",     msg:"First Transcendence" },
-  { id:"a12", cond:s=>s.prestigeCount>=5,             name:"Eternal Cycle",  msg:"5 Transcendences" },
-  { id:"a13", cond:s=>s.totalClicks>=1000,            name:"Clickmaster",    msg:"1,000 clicks" },
-  { id:"a14", cond:s=>calcEPS(s)>=1000,               name:"Energy Stream",  msg:"1,000 energy/sec" },
-  { id:"a15", cond:s=>calcEPS(s)>=1e9,                name:"Infinite Power",  msg:"1B energy/sec" },
+  {id:"a1", cond:s=>s.totalEnergy>=100,         name:"First Spark",       msg:"Harvested 100 energy"},
+  {id:"a2", cond:s=>s.totalEnergy>=1e6,         name:"Life Finds a Way",  msg:"Harvested 1M energy"},
+  {id:"a3", cond:s=>s.totalEnergy>=1e12,        name:"Billion Lives",     msg:"Harvested 1T energy"},
+  {id:"a4", cond:s=>s.stage>=1,                 name:"Organic Chemistry", msg:"Reached Organic Molecules"},
+  {id:"a5", cond:s=>s.stage>=3,                 name:"Division Protocol", msg:"Reached Cell Division"},
+  {id:"a6", cond:s=>s.stage>=6,                 name:"Out of the Water",  msg:"Reached Land Creature"},
+  {id:"a7", cond:s=>s.stage>=9,                 name:"Renaissance",       msg:"Reached Civilization"},
+  {id:"a8", cond:s=>s.stage>=11,                name:"Beyond Limits",     msg:"Reached Transcendent"},
+  {id:"a9", cond:s=>s.genCounts.mitochondria>=100,name:"Powerhouse",      msg:"100 Mitochondria"},
+  {id:"a10",cond:s=>s.genCounts.ecosystem>=1,   name:"World Builder",     msg:"First Ecosystem"},
+  {id:"a11",cond:s=>s.prestigeCount>=1,         name:"Born Again",        msg:"First Transcendence"},
+  {id:"a12",cond:s=>s.prestigeCount>=5,         name:"Eternal Cycle",     msg:"5 Transcendences"},
+  {id:"a13",cond:s=>s.totalClicks>=1000,         name:"Clickmaster",       msg:"1,000 harvests"},
+  {id:"a14",cond:s=>calcEPS(s)>=1000,            name:"Energy Stream",     msg:"1,000 energy/sec"},
+  {id:"a15",cond:s=>calcEPS(s)>=1e9,             name:"Infinite Power",    msg:"1B energy/sec"},
 ];
 
-// ═══════════════════════════════════════════════════════
+// ══════════════════════════════════════════════
 // STATE
-// ═══════════════════════════════════════════════════════
+// ══════════════════════════════════════════════
 
-function makeState() {
+function makeState(){
   return {
-    energy: 0,
-    totalEnergy: 0,
-    dna: 0,
-    totalDna: 0,
-    essence: 0,
-    stage: 0,
-    prestigeCount: 0,
-    totalClicks: 0,
-    genCounts: Object.fromEntries(GENERATORS.map(g=>[g.id,0])),
-    upgrades: {},
-    traits: {},
-    achievements: {},
-    lastTick: Date.now(),
-    startTime: Date.now(),
+    energy:0,totalEnergy:0,dna:0,totalDna:0,essence:0,
+    stage:0,prestigeCount:0,totalClicks:0,
+    genCounts:Object.fromEntries(GENERATORS.map(g=>[g.id,0])),
+    upgrades:{},traits:{},achievements:{},
+    lastTick:Date.now(),startTime:Date.now(),
   };
 }
-
 let state = makeState();
+let selectedTraitId = null;
 
-// ═══════════════════════════════════════════════════════
-// CALCULATIONS
-// ═══════════════════════════════════════════════════════
+// ══════════════════════════════════════════════
+// MATH
+// ══════════════════════════════════════════════
 
-function genCost(gen, count) {
-  return Math.ceil(gen.base * Math.pow(1.15, count));
+function genCost(gen,count){return Math.ceil(gen.base*Math.pow(1.15,count))}
+
+function genMult(genId){
+  let m=1;
+  for(const u of UPGRADES) if(state.upgrades[u.id]&&u.type==="gen"&&u.gen===genId) m*=u.mult;
+  return m;
 }
 
-function genMultiplier(genId) {
-  let mult = 1;
-  for (const upg of UPGRADES) {
-    if (!state.upgrades[upg.id]) continue;
-    if (upg.type === "gen" && upg.gen === genId) mult *= upg.mult;
+function globalMult(){
+  let m=1;
+  for(const u of UPGRADES) if(state.upgrades[u.id]&&u.type==="global") m*=u.mult;
+  for(const t of TRAITS){
+    if(!state.traits[t.id]) continue;
+    if(t.type==="prod") m*=t.mult;
   }
-  return mult;
+  m*=(1+state.essence*.1);
+  if(state.traits["t3"]) m*=Math.max(1,TRAITS.find(t=>t.id==="t3").mult*state.prestigeCount);
+  return m;
 }
 
-function globalMultiplier() {
-  let mult = 1;
-  for (const upg of UPGRADES) {
-    if (!state.upgrades[upg.id]) continue;
-    if (upg.type === "global") mult *= upg.mult;
+function calcEPS(s=state){
+  let eps=0;
+  const gm=globalMult();
+  for(const gen of GENERATORS){
+    const cnt=(s.genCounts||{})[gen.id]||0;
+    if(cnt===0) continue;
+    eps+=gen.prod*cnt*genMult(gen.id);
   }
-  // traits
-  for (const tr of TRAITS) {
-    if (!state.traits[tr.id]) continue;
-    if (tr.type === "prod") mult *= tr.mult;
-  }
-  // essence bonus
-  mult *= (1 + state.essence * 0.1);
-  // prestige trait
-  const t3 = TRAITS.find(t=>t.id==="t3");
-  if (state.traits["t3"]) mult *= Math.max(1, t3.mult * state.prestigeCount);
-  return mult;
+  return eps*gm;
 }
 
-function calcEPS(s = state) {
-  let eps = 0;
-  const gm = globalMultiplier();
-  for (const gen of GENERATORS) {
-    const cnt = s.genCounts[gen.id] || 0;
-    if (cnt === 0) continue;
-    eps += gen.prod * cnt * genMultiplier(gen.id);
+function calcClickPower(){
+  let p=1;
+  for(const u of UPGRADES) if(state.upgrades[u.id]&&u.type==="click") p*=u.mult;
+  for(const t of TRAITS) if(state.traits[t.id]&&t.type==="click") p*=t.mult;
+  p=Math.max(p,1);
+  const eps=calcEPS();
+  for(const u of UPGRADES){
+    if(!state.upgrades[u.id]||u.type!=="clickpct") continue;
+    p=Math.max(p, eps*u.pct*p);
   }
-  return eps * gm;
+  return Math.max(1,Math.floor(p));
 }
 
-function calcClickPower() {
-  let power = 1;
-  for (const upg of UPGRADES) {
-    if (!state.upgrades[upg.id]) continue;
-    if (upg.type === "click") power *= upg.mult;
-  }
-  // traits
-  for (const tr of TRAITS) {
-    if (!state.traits[tr.id]) continue;
-    if (tr.type === "click") power *= tr.mult;
-  }
-  power = Math.max(power, 1);
-  // %eps upgrades
-  const eps = calcEPS();
-  for (const upg of UPGRADES) {
-    if (!state.upgrades[upg.id]) continue;
-    if (upg.type === "clickpct") power = Math.max(power, eps * upg.pct * power);
-  }
-  return Math.max(1, Math.floor(power));
+function calcDNARate(){
+  let base=calcEPS()*.001;
+  let m=1;
+  for(const t of TRAITS) if(state.traits[t.id]&&t.type==="dna") m*=t.mult;
+  return base*m;
 }
 
-function calcDNARate() {
-  let base = calcEPS() * 0.001;
-  let mult = 1;
-  for (const tr of TRAITS) {
-    if (!state.traits[tr.id]) continue;
-    if (tr.type === "dna") mult *= tr.mult;
-  }
-  return base * mult;
-}
-
-function calcEssenceGain() {
-  let base = 1 + Math.floor(Math.log10(Math.max(10, state.totalEnergy)) / 3);
-  // trait bonus
-  if (state.traits["t8"]) base += TRAITS.find(t=>t.id==="t8").bonus;
+function calcEssenceGain(){
+  let base=1+Math.floor(Math.log10(Math.max(10,state.totalEnergy))/3);
+  if(state.traits["t8"]) base+=TRAITS.find(t=>t.id==="t8").bonus;
   return base;
 }
 
-function getNextStageThreshold() {
-  if (state.stage >= STAGES.length - 1) return null;
-  return STAGES[state.stage + 1].threshold;
+// ══════════════════════════════════════════════
+// FORMAT
+// ══════════════════════════════════════════════
+
+const SFX=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc','Ud'];
+function fmt(n){
+  if(!isFinite(n)||n===0) return '0';
+  if(n<0) return '-'+fmt(-n);
+  if(n<1000) return n<10?n.toFixed(1):Math.floor(n).toString();
+  const i=Math.min(Math.floor(Math.log10(n)/3),SFX.length-1);
+  const v=n/Math.pow(1000,i);
+  return(v>=100?v.toFixed(1):v.toFixed(2))+SFX[i];
 }
 
-// ═══════════════════════════════════════════════════════
-// FORMATTING
-// ═══════════════════════════════════════════════════════
-
-const SUFFIXES = ['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc','Ud','Dd','Td','Qt'];
-
-function fmt(n) {
-  if (!isFinite(n) || n === 0) return '0';
-  if (n < 0) return '-' + fmt(-n);
-  if (n < 1000) return n < 10 ? n.toFixed(1) : Math.floor(n).toString();
-  const i = Math.min(Math.floor(Math.log10(n) / 3), SUFFIXES.length - 1);
-  const v = n / Math.pow(1000, i);
-  return (v >= 100 ? v.toFixed(1) : v.toFixed(2)) + SUFFIXES[i];
-}
-
-function fmtTime(ms) {
-  const s = Math.floor(ms / 1000);
-  if (s < 60) return s + 's';
-  const m = Math.floor(s / 60), rs = s % 60;
-  if (m < 60) return m + 'm ' + rs + 's';
-  return Math.floor(m/60) + 'h ' + (m%60) + 'm';
-}
-
-// ═══════════════════════════════════════════════════════
+// ══════════════════════════════════════════════
 // TICK
-// ═══════════════════════════════════════════════════════
+// ══════════════════════════════════════════════
 
-let lastRender = 0;
-
-function tick() {
-  const now = Date.now();
-  const dt = Math.min((now - state.lastTick) / 1000, 10);
-  state.lastTick = now;
-
-  const eps = calcEPS();
-  const gained = eps * dt;
-  state.energy += gained;
-  state.totalEnergy += gained;
-
-  const dnaGained = calcDNARate() * dt;
-  state.dna += dnaGained;
-  state.totalDna += dnaGained;
-
-  checkStageProgress();
-  checkAchievements();
-
-  if (now - lastRender > 50) {
-    render();
-    lastRender = now;
-  }
+let lastRender=0;
+function tick(){
+  const now=Date.now();
+  const dt=Math.min((now-state.lastTick)/1000,10);
+  state.lastTick=now;
+  const eps=calcEPS();
+  const gained=eps*dt;
+  state.energy+=gained; state.totalEnergy+=gained;
+  const dg=calcDNARate()*dt;
+  state.dna+=dg; state.totalDna+=dg;
+  checkStage(); checkAchievements();
+  if(now-lastRender>80){render();lastRender=now;}
 }
 
-function checkStageProgress() {
-  let newStage = 0;
-  for (let i = STAGES.length - 1; i >= 0; i--) {
-    if (state.totalEnergy >= STAGES[i].threshold) { newStage = i; break; }
-  }
-  if (newStage > state.stage) {
-    const old = state.stage;
-    state.stage = newStage;
-    onStageChange(old, newStage);
-  }
+function checkStage(){
+  let ns=0;
+  for(let i=STAGES.length-1;i>=0;i--) if(state.totalEnergy>=STAGES[i].threshold){ns=i;break;}
+  if(ns>state.stage){const old=state.stage;state.stage=ns;onStageUp(old,ns);}
 }
 
-function onStageChange(from, to) {
-  const stage = STAGES[to];
-  document.getElementById("creature").textContent = stage.emoji;
-  document.getElementById("creature").classList.add("evolving");
-  setTimeout(()=>document.getElementById("creature").classList.remove("evolving"), 1000);
-
-  const flash = document.getElementById("evolve-flash");
-  flash.classList.add("active");
-  setTimeout(()=>flash.classList.remove("active"), 400);
-
-  showToast(`✦ EVOLUTION ✦`, `You have become: ${stage.name}`);
-  renderGenerators();
-  renderUpgrades();
-
-  if (to >= 11) {
-    document.getElementById("prestige-btn").style.display = "block";
-  }
+function onStageUp(from,to){
+  const fl=document.getElementById("flash-overlay");
+  fl.style.opacity="0.6";
+  setTimeout(()=>fl.style.opacity="0",600);
+  showToast("✦ EVOLUTION ✦","You have become: "+STAGES[to].name);
+  renderGenGrid();
+  renderUpgGrid();
+  if(to>=11) enableTranscend();
 }
 
-function checkAchievements() {
-  for (const ach of ACHIEVEMENTS) {
-    if (!state.achievements[ach.id] && ach.cond(state)) {
-      state.achievements[ach.id] = true;
-      showToast(`🏆 ${ach.name}`, ach.msg);
+function checkAchievements(){
+  for(const a of ACHIEVEMENTS){
+    if(!state.achievements[a.id]&&a.cond(state)){
+      state.achievements[a.id]=true;
+      showToast("🏆 "+a.name,a.msg);
     }
   }
 }
 
-// ═══════════════════════════════════════════════════════
+// ══════════════════════════════════════════════
 // RENDER
-// ═══════════════════════════════════════════════════════
+// ══════════════════════════════════════════════
 
-function render() {
-  const eps = calcEPS();
-  const cp = calcClickPower();
+function render(){
+  const eps=calcEPS(),cp=calcClickPower(),gm=globalMult();
+  const stage=STAGES[state.stage];
 
-  document.getElementById("energy-value").textContent = fmt(state.energy);
-  document.getElementById("eps-display").textContent = fmt(eps) + " /sec";
-  document.getElementById("click-power").textContent = "+" + fmt(cp) + " energy";
-  document.getElementById("dna-value").textContent = fmt(state.dna);
-  document.getElementById("essence-display").textContent = fmt(state.essence);
-  document.getElementById("prestige-count").textContent = state.prestigeCount;
-  document.getElementById("stage-name").textContent = STAGES[state.stage].name;
+  // Header
+  setText("header-energy",fmt(state.energy)+" Energy");
+  setText("stage-title",stage.name);
+  setText("eps-label",fmt(eps));
+  setText("global-mult-label","x"+fmt(gm));
+  setText("total-energy-label",fmt(state.totalEnergy));
+  setText("essence-bonus-label","Essence bonus: +"+(state.essence*10).toFixed(0)+"%");
+  setText("click-power-label","+"+fmt(cp));
 
-  // Stage progress bar
-  const next = getNextStageThreshold();
-  if (next !== null) {
-    const cur = STAGES[state.stage].threshold;
-    const pct = Math.min(100, ((state.totalEnergy - cur) / (next - cur)) * 100);
-    document.getElementById("stage-progress-fill").style.width = pct + "%";
-    document.getElementById("stage-label-left").textContent = STAGES[state.stage].name;
-    document.getElementById("stage-label-right").textContent = fmt(state.totalEnergy) + " / " + fmt(next);
+  // Stage bar
+  const nextIdx=state.stage+1;
+  if(nextIdx<STAGES.length){
+    const cur=STAGES[state.stage].threshold,nxt=STAGES[nextIdx].threshold;
+    const pct=Math.min(100,((state.totalEnergy-cur)/(nxt-cur))*100);
+    setStyle("stage-bar","width",pct+"%");
+    setText("next-stage-label","NEXT: "+STAGES[nextIdx].name.toUpperCase());
+    setText("stage-pct",pct.toFixed(1)+"% Synced");
   } else {
-    document.getElementById("stage-progress-fill").style.width = "100%";
-    document.getElementById("stage-label-right").textContent = "MAX";
+    setStyle("stage-bar","width","100%");
+    setText("next-stage-label","TRANSCENDENCE UNLOCKED");
+    setText("stage-pct","100% — MAX STAGE");
   }
 
-  renderGeneratorCosts();
-  renderUpgradeCosts();
+  // DNA lab
+  setText("dna-value",fmt(state.dna)+" ");
+  setText("dna-rate-label",fmt(calcDNARate())+"/sec");
+  setText("mutation-pct",(Math.min(99.9,calcDNARate()*0.1)).toFixed(1));
+  setText("specimen-id","ID: X-"+String(state.stage+1).padStart(3,"0")+"-ALPHA");
+  setText("specimen-status",state.stage>=3?"STABLE EVOLUTION DETECTED":"AWAITING EVOLUTION");
+
+  // Gen card costs
+  updateGenCosts();
+  updateUpgCosts();
+  renderTraitAffordability();
+
+  // Transcendence page
+  const txpct=Math.min(100,(state.stage/11)*100);
+  setStyle("tx-stage-bar","width",txpct+"%");
+  setText("tx-stage-tier","Stage "+(state.stage+1));
+  setText("tx-stage-desc",stage.desc||"");
+  setText("tx-mult","x"+fmt(gm));
+  setText("tx-count",state.prestigeCount);
+  setText("tx-pending-essence",fmt(calcEssenceGain()));
+  setText("tx-essence-per","+"+(calcEssenceGain()));
+
+  // Stats
   renderStats();
+
+  // Sequencer bars (DNA lab) - update occasionally
+  renderSequencerBars();
 }
 
-function renderGenerators() {
-  const list = document.getElementById("gen-list");
-  list.innerHTML = "";
-  for (const gen of GENERATORS) {
-    const cnt = state.genCounts[gen.id];
-    const cost = genCost(gen, cnt);
-    const canAfford = state.energy >= cost;
-    const eps = gen.prod * Math.max(cnt,1) * genMultiplier(gen.id) * globalMultiplier();
-    const locked = state.totalEnergy < gen.base * 0.1;
+function setText(id,val){const el=document.getElementById(id);if(el)el.textContent=val;}
+function setStyle(id,prop,val){const el=document.getElementById(id);if(el)el.style[prop]=val;}
 
-    const div = document.createElement("div");
-    div.className = "gen-btn" + (locked ? " locked" : "");
-    div.innerHTML = `
-      <div class="gen-row">
-        <span class="gen-name">${gen.emoji} ${gen.name}</span>
-        <span class="gen-count">${cnt}</span>
+// ══════════════════════════════════════════════
+// GENERATOR GRID
+// ══════════════════════════════════════════════
+
+const GEN_ICONS = {
+  "primary-fixed":"#74f5ff","tertiary-fixed":"#f1daff","secondary-fixed":"#79ff5b"
+};
+
+function renderGenGrid(){
+  const grid=document.getElementById("gen-grid");
+  grid.innerHTML="";
+  for(const gen of GENERATORS){
+    const cnt=state.genCounts[gen.id];
+    const cost=genCost(gen,cnt);
+    const locked=state.totalEnergy<gen.base*.05&&cnt===0;
+    const eps=gen.prod*Math.max(cnt,1)*genMult(gen.id)*globalMult();
+    const col=GEN_ICONS[gen.color]||"#74f5ff";
+    const card=document.createElement("div");
+    card.className="glass-card p-6 rounded-xl flex flex-col justify-between group"+(locked?" locked-card":"");
+    card.id="gencard-"+gen.id;
+    card.innerHTML=`
+      <div class="flex justify-between items-start mb-6">
+        <div class="h-14 w-14 hex-bg border flex items-center justify-center biolume-glow"
+          style="background:${col}1a;border-color:${col}4d">
+          <span class="material-symbols-outlined text-3xl" style="color:${col};font-variation-settings:'FILL' ${gen.iconFill}">${gen.icon}</span>
+        </div>
+        <div class="text-right">
+          <p class="font-label-caps text-label-caps text-outline">COUNT</p>
+          <p class="font-display-lg text-headline-md" style="color:${col}" id="gcount-${gen.id}">${cnt}</p>
+        </div>
       </div>
-      <div class="gen-row">
-        <span class="gen-cost" id="gcost-${gen.id}">${fmt(cost)} energy</span>
-        <span class="gen-rate">${cnt>0 ? fmt(eps)+"/s" : gen.desc}</span>
+      <div class="mb-6">
+        <h3 class="font-headline-md text-headline-md text-primary mb-1">${gen.name}</h3>
+        <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">${gen.desc}</p>
       </div>
-      <div class="gen-bar"><div class="gen-bar-fill" id="gbar-${gen.id}" style="width:${Math.min(100,(cnt%10)*10)}%"></div></div>`;
-    if (!locked) div.onclick = () => buyGenerator(gen.id);
-    list.appendChild(div);
+      <div class="space-y-4">
+        <div class="flex justify-between items-center py-2 border-y border-outline-variant/10">
+          <span class="font-label-caps text-label-caps text-outline">PRODUCTION</span>
+          <span class="font-body-lg text-body-lg" style="color:${col}" id="grate-${gen.id}">${cnt>0?"+"+fmt(eps)+" E/s":"—"}</span>
+        </div>
+        <button class="energy-cell w-full py-3 rounded-lg flex justify-between items-center px-4 transition-all active:scale-95"
+          style="background:${col}0d;border-color:${col}66"
+          id="gbtn-${gen.id}" onclick="buyGen('${gen.id}')">
+          <span class="font-label-caps text-label-caps" style="color:${col}">${locked?"GENETIC LOCK":"BUY 1 UNIT"}</span>
+          <span class="font-body-lg text-body-lg" style="color:${col}" id="gcost-${gen.id}">${locked?"???":fmt(cost)+" E"}</span>
+        </button>
+      </div>`;
+    grid.appendChild(card);
   }
 }
 
-function renderGeneratorCosts() {
-  for (const gen of GENERATORS) {
-    const cnt = state.genCounts[gen.id];
-    const cost = genCost(gen, cnt);
-    const el = document.getElementById("gcost-"+gen.id);
-    const btn = el?.closest(".gen-btn");
-    if (!el) continue;
-    el.textContent = fmt(cost) + " energy";
-    const canAfford = state.energy >= cost;
-    const locked = state.totalEnergy < gen.base * 0.1;
-    if (!locked) {
-      el.style.color = canAfford ? "var(--green)" : "var(--dim)";
-      btn.style.opacity = canAfford ? "1" : "0.7";
+function updateGenCosts(){
+  for(const gen of GENERATORS){
+    const cnt=state.genCounts[gen.id];
+    const cost=genCost(gen,cnt);
+    const locked=state.totalEnergy<gen.base*.05&&cnt===0;
+    const can=state.energy>=cost&&!locked;
+    const costEl=document.getElementById("gcost-"+gen.id);
+    const cntEl=document.getElementById("gcount-"+gen.id);
+    const rateEl=document.getElementById("grate-"+gen.id);
+    const card=document.getElementById("gencard-"+gen.id);
+    if(!costEl) continue;
+    if(!locked){
+      costEl.textContent=fmt(cost)+" E";
+      card.style.opacity=can?"1":"0.7";
     }
-    const bar = document.getElementById("gbar-"+gen.id);
-    if (bar) bar.style.width = Math.min(100,(cnt%10)*10) + "%";
+    if(cntEl) cntEl.textContent=cnt;
+    if(rateEl&&cnt>0){
+      const eps=gen.prod*cnt*genMult(gen.id)*globalMult();
+      rateEl.textContent="+"+fmt(eps)+" E/s";
+    }
   }
 }
 
-function renderUpgrades() {
-  const list = document.getElementById("upg-list");
-  list.innerHTML = "";
-  for (const upg of UPGRADES) {
-    const bought = !!state.upgrades[upg.id];
-    const canAfford = state.energy >= upg.cost;
-    const visible = state.totalEnergy >= upg.cost * 0.1;
+// ══════════════════════════════════════════════
+// UPGRADES GRID
+// ══════════════════════════════════════════════
 
-    if (!visible && !bought) continue;
-
-    const div = document.createElement("div");
-    div.className = "upg-btn" + (bought ? " bought" : (canAfford ? "" : " locked"));
-    div.innerHTML = `
-      <div class="upg-name">${bought?"✓ ":""}${upg.name}</div>
-      <div class="upg-desc">${upg.desc}</div>
-      ${!bought ? `<div class="upg-cost">${fmt(upg.cost)} energy</div>` : ""}`;
-    if (!bought) div.onclick = () => buyUpgrade(upg.id);
-    list.appendChild(div);
+function renderUpgGrid(){
+  const grid=document.getElementById("upg-grid");
+  grid.innerHTML="";
+  for(const u of UPGRADES){
+    const bought=!!state.upgrades[u.id];
+    const visible=state.totalEnergy>=u.cost*.05||bought;
+    if(!visible) continue;
+    const can=state.energy>=u.cost&&!bought;
+    const card=document.createElement("div");
+    card.id="upgcard-"+u.id;
+    card.className=`glass-card p-5 rounded-xl flex gap-4 items-start transition-all ${bought?"opacity-50 border-secondary-fixed/20":"cursor-pointer hover:border-primary-fixed/60"}`;
+    if(!bought) card.onclick=()=>buyUpg(u.id);
+    card.innerHTML=`
+      <span class="material-symbols-outlined text-2xl mt-0.5 ${bought?"text-secondary-fixed":"text-primary-fixed-dim"}">${u.icon}</span>
+      <div class="flex-1 min-w-0">
+        <p class="font-label-caps text-label-caps ${bought?"text-secondary-fixed":"text-primary"}">${bought?"✓ ":""}${u.name}</p>
+        <p class="font-body-md text-body-md text-outline mt-1">${u.desc}</p>
+        ${!bought?`<p class="font-body-md text-body-md mt-2 ${can?"text-secondary-fixed":"text-outline"}" id="upgcost-${u.id}">${fmt(u.cost)} E</p>`:""}
+      </div>`;
+    grid.appendChild(card);
   }
 }
 
-function renderUpgradeCosts() {
-  // Re-render upgrade affordability
-  const list = document.getElementById("upg-list");
-  const btns = list.querySelectorAll(".upg-btn:not(.bought)");
-  btns.forEach(btn => {
-    const nameEl = btn.querySelector(".upg-name");
-    const costEl = btn.querySelector(".upg-cost");
-    if (!costEl) return;
-    const costText = costEl.textContent.replace(" energy","");
-    // find upgrade
-    const upg = UPGRADES.find(u => {
-      const n = (u.bought ? "✓ " : "") + u.name;
-      return nameEl.textContent === u.name;
-    });
-    if (!upg) return;
-    const can = state.energy >= upg.cost;
-    btn.style.opacity = can ? "1" : "0.6";
-    btn.style.borderColor = can ? "var(--purple)" : "";
+function updateUpgCosts(){
+  for(const u of UPGRADES){
+    const el=document.getElementById("upgcost-"+u.id);
+    if(!el) continue;
+    const can=state.energy>=u.cost;
+    el.className=`font-body-md text-body-md mt-2 ${can?"text-secondary-fixed":"text-outline"}`;
+    const card=document.getElementById("upgcard-"+u.id);
+    if(card&&!state.upgrades[u.id]) card.style.opacity=can?"1":"0.6";
+  }
+}
+
+// ══════════════════════════════════════════════
+// TRAIT HEX GRID
+// ══════════════════════════════════════════════
+
+function renderTraitGrid(){
+  const grid=document.getElementById("trait-grid");
+  grid.innerHTML="";
+  TRAITS.forEach((tr,i)=>{
+    const bought=!!state.traits[tr.id];
+    const can=state.dna>=tr.dna&&!bought;
+    const locked=!can&&!bought;
+    const isOdd=i%2===1;
+    const wrapper=document.createElement("div");
+    wrapper.className=`flex flex-col items-center group cursor-pointer ${isOdd?"lg:translate-y-12":""}`;
+    wrapper.onclick=()=>selectTrait(tr.id);
+    let nodeClass="w-28 h-32 hex-node flex items-center justify-center ";
+    let labelColor="text-outline";
+    if(bought){
+      nodeClass+="bg-primary-fixed/20 border border-primary-fixed/40";
+      labelColor="text-primary-fixed";
+    } else if(can){
+      nodeClass+="glass-card border-2 border-secondary-fixed bioluminescent-pulse";
+      labelColor="text-secondary-fixed";
+    } else {
+      nodeClass+="bg-surface-container-high border border-outline-variant opacity-30 grayscale";
+    }
+    wrapper.innerHTML=`
+      <div class="${nodeClass}">
+        <span class="material-symbols-outlined text-4xl ${bought?"text-primary-fixed":can?"text-secondary-fixed":"text-outline"}">${tr.icon}</span>
+      </div>
+      <span class="font-label-caps text-label-caps mt-3 ${labelColor} text-center">${tr.name}</span>`;
+    grid.appendChild(wrapper);
   });
 }
 
-function renderTraits() {
-  const list = document.getElementById("trait-list");
-  list.innerHTML = "";
-  for (const tr of TRAITS) {
-    const bought = !!state.traits[tr.id];
-    const canAfford = state.dna >= tr.dna;
-
-    const div = document.createElement("div");
-    div.className = "trait-btn" + (bought ? " bought" : (canAfford ? "" : " locked"));
-    div.innerHTML = `
-      <div class="trait-name">${bought?"✓ ":""}${tr.name}</div>
-      <div class="trait-desc">${tr.desc}</div>
-      <div class="trait-cost">${bought ? "Acquired" : "🧬 "+tr.dna+" DNA"}</div>`;
-    if (!bought) div.onclick = () => buyTrait(tr.id);
-    list.appendChild(div);
-  }
+function renderTraitAffordability(){
+  const grid=document.getElementById("trait-grid");
+  if(!grid||!grid.children.length) return;
+  TRAITS.forEach((tr,i)=>{
+    const el=grid.children[i];
+    if(!el) return;
+    const bought=!!state.traits[tr.id];
+    const can=state.dna>=tr.dna&&!bought;
+    const hex=el.querySelector(".hex-node");
+    const label=el.querySelector(".font-label-caps");
+    if(!hex||!label) return;
+    if(!bought&&can){
+      hex.className=hex.className.replace("opacity-30 grayscale","").replace("bg-surface-container-high border border-outline-variant","glass-card border-2 border-secondary-fixed bioluminescent-pulse");
+      label.className=label.className.replace("text-outline","text-secondary-fixed");
+    }
+  });
 }
 
-function renderStats() {
-  const eps = calcEPS();
-  const cp = calcClickPower();
-  const list = document.getElementById("stats-list");
-  if (!list) return;
-  list.innerHTML = `
-    <div class="panel-title">Statistics</div>
-    <div class="stat-row"><span class="stat-label">Total Energy</span><span class="stat-val">${fmt(state.totalEnergy)}</span></div>
-    <div class="stat-row"><span class="stat-label">Energy/sec</span><span class="stat-val">${fmt(eps)}</span></div>
-    <div class="stat-row"><span class="stat-label">Click Power</span><span class="stat-val">${fmt(cp)}</span></div>
-    <div class="stat-row"><span class="stat-label">Total Clicks</span><span class="stat-val">${fmt(state.totalClicks)}</span></div>
-    <div class="stat-row"><span class="stat-label">Total DNA</span><span class="stat-val">${fmt(state.totalDna)}</span></div>
-    <div class="stat-row"><span class="stat-label">DNA/sec</span><span class="stat-val">${fmt(calcDNARate())}</span></div>
-    <div class="stat-row"><span class="stat-label">Global Mult</span><span class="stat-val">${fmt(globalMultiplier())}×</span></div>
-    <div class="stat-row"><span class="stat-label">Essence</span><span class="stat-val">${fmt(state.essence)}</span></div>
-    <div class="stat-row"><span class="stat-label">Prestige Bonus</span><span class="stat-val">+${fmt(state.essence*10)}%</span></div>
-    <div class="stat-row"><span class="stat-label">Stage</span><span class="stat-val">${state.stage+1} / ${STAGES.length}</span></div>
-    <div class="stat-row"><span class="stat-label">Session Time</span><span class="stat-val">${fmtTime(Date.now()-state.startTime)}</span></div>
-    <div class="panel-title" style="margin-top:8px">Achievements</div>
-    ${ACHIEVEMENTS.map(a=>`<div class="stat-row">
-      <span class="stat-label" style="${state.achievements[a.id]?"color:var(--gold)":""}">${state.achievements[a.id]?"🏆":"○"} ${a.name}</span>
-    </div>`).join("")}
-  `;
+let traitDetailId=null;
+function selectTrait(id){
+  traitDetailId=id;
+  const tr=TRAITS.find(t=>t.id===id);
+  const bought=!!state.traits[id];
+  const can=state.dna>=tr.dna&&!bought;
+  setText("td-name",tr.name);
+  setText("td-desc",tr.desc);
+  setText("td-cost",bought?"Acquired":"🧬 "+tr.dna+" DNA");
+  setText("td-status",bought?"ACQUIRED":can?"AVAILABLE":"INSUFFICIENT DNA");
+  const btn=document.getElementById("td-btn");
+  const lbl=document.getElementById("td-btn-label");
+  if(bought){btn.disabled=true;btn.className=btn.className+"opacity-40";if(lbl)lbl.textContent="ALREADY ACQUIRED";}
+  else if(can){btn.disabled=false;btn.classList.remove("opacity-40");if(lbl)lbl.textContent="UNLOCK ("+tr.dna+" DNA)";}
+  else{btn.disabled=true;if(lbl)lbl.textContent="INSUFFICIENT DNA";}
+  document.getElementById("trait-detail").classList.remove("hidden");
 }
 
-// ═══════════════════════════════════════════════════════
+function buyTraitFromDetail(){
+  if(traitDetailId) buyTrait(traitDetailId);
+}
+
+// ══════════════════════════════════════════════
+// STATS + ACHIEVEMENTS
+// ══════════════════════════════════════════════
+
+function renderStats(){
+  const eps=calcEPS(),cp=calcClickPower();
+  const el=document.getElementById("stats-block");
+  if(!el) return;
+  const rows=[
+    ["Total Energy",fmt(state.totalEnergy)],
+    ["Energy/sec",fmt(eps)],
+    ["Click Power",fmt(cp)],
+    ["Total Harvests",fmt(state.totalClicks)],
+    ["Total DNA",fmt(state.totalDna)],
+    ["DNA/sec",fmt(calcDNARate())],
+    ["Global Multiplier",fmt(globalMult())+"×"],
+    ["Essence",fmt(state.essence)],
+    ["Transcendences",state.prestigeCount],
+    ["Stage",state.stage+1+" / "+STAGES.length],
+  ];
+  el.innerHTML=rows.map(([l,v])=>`
+    <div class="flex justify-between font-body-md text-body-md border-b border-outline-variant/10 py-1">
+      <span class="text-outline">${l}</span>
+      <span class="text-on-surface">${v}</span>
+    </div>`).join("");
+
+  const ab=document.getElementById("ach-block");
+  if(!ab) return;
+  ab.innerHTML=ACHIEVEMENTS.map(a=>`
+    <div class="flex items-center gap-2 py-1">
+      <span class="material-symbols-outlined text-[16px] ${state.achievements[a.id]?"text-secondary-fixed":"text-outline-variant"}">${state.achievements[a.id]?"emoji_events":"radio_button_unchecked"}</span>
+      <span class="font-body-md text-body-md ${state.achievements[a.id]?"text-on-surface":"text-outline-variant"}">${a.name}</span>
+    </div>`).join("");
+}
+
+function renderSequencerBars(){
+  const el=document.getElementById("sequencer-bars");
+  if(!el) return;
+  const totalGens=GENERATORS.reduce((s,g)=>s+(state.genCounts[g.id]||0),0);
+  const items=[
+    ["CHR_01_SEQ","primary-fixed-dim",Math.min(100,(state.stage/11)*100)],
+    ["CHR_02_VAR",totalGens>50?"secondary-fixed":"error",Math.min(100,(totalGens/200)*100)],
+    ["DNA_STRAND",Math.min(100,(state.totalDna/1000)*100)>80?"secondary-fixed":"tertiary-fixed-dim",Math.min(100,(state.totalDna/1000)*100)],
+  ];
+  el.innerHTML=items.map(([label,col,pct])=>`
+    <div class="flex justify-between font-mono text-[10px] text-outline">
+      <span>${label}</span>
+      <span class="text-${col}">${pct.toFixed(0)}%</span>
+    </div>
+    <div class="h-1 bg-surface-container-highest rounded-full overflow-hidden mb-2">
+      <div class="h-full bg-${col}" style="width:${pct}%"></div>
+    </div>`).join("");
+}
+
+// ══════════════════════════════════════════════
 // ACTIONS
-// ═══════════════════════════════════════════════════════
+// ══════════════════════════════════════════════
 
-function handleClick(event) {
-  const cp = calcClickPower();
-  state.energy += cp;
-  state.totalEnergy += cp;
-  state.totalClicks++;
-  spawnParticle(event, "+" + fmt(cp));
+function handleClick(event){
+  const cp=calcClickPower();
+  state.energy+=cp; state.totalEnergy+=cp; state.totalClicks++;
+  spawnParticle(event,"+"+fmt(cp));
 }
 
-function buyGenerator(id) {
-  const gen = GENERATORS.find(g=>g.id===id);
-  const cnt = state.genCounts[id];
-  const cost = genCost(gen, cnt);
-  if (state.energy < cost) return;
-  state.energy -= cost;
+function buyGen(id){
+  const gen=GENERATORS.find(g=>g.id===id);
+  const cnt=state.genCounts[id];
+  const cost=genCost(gen,cnt);
+  if(state.energy<cost) return;
+  state.energy-=cost;
   state.genCounts[id]++;
-  renderGenerators();
+  updateGenCosts();
 }
 
-function buyUpgrade(id) {
-  const upg = UPGRADES.find(u=>u.id===id);
-  if (!upg || state.upgrades[id] || state.energy < upg.cost) return;
-  state.energy -= upg.cost;
-  state.upgrades[id] = true;
-  renderUpgrades();
+function buyUpg(id){
+  const u=UPGRADES.find(x=>x.id===id);
+  if(!u||state.upgrades[id]||state.energy<u.cost) return;
+  state.energy-=u.cost;
+  state.upgrades[id]=true;
+  renderUpgGrid();
+  showToast("Research Complete",u.name+": "+u.desc);
 }
 
-function buyTrait(id) {
-  const tr = TRAITS.find(t=>t.id===id);
-  if (!tr || state.traits[id] || state.dna < tr.dna) return;
-  state.dna -= tr.dna;
-  state.traits[id] = true;
-  renderTraits();
-  showToast("🧬 Trait Acquired", tr.name + ": " + tr.desc);
+function buyTrait(id){
+  const t=TRAITS.find(x=>x.id===id);
+  if(!t||state.traits[id]||state.dna<t.dna) return;
+  state.dna-=t.dna;
+  state.traits[id]=true;
+  renderTraitGrid();
+  showToast("🧬 Trait Acquired",t.name+": "+t.desc);
+  selectTrait(id);
 }
 
-// ═══════════════════════════════════════════════════════
-// PRESTIGE
-// ═══════════════════════════════════════════════════════
+// ══════════════════════════════════════════════
+// TRANSCENDENCE
+// ══════════════════════════════════════════════
 
-function showPrestigeModal() {
-  const gain = calcEssenceGain();
-  document.getElementById("prestige-text").innerHTML =
-    `You have reached <b style="color:var(--gold)">${STAGES[state.stage].name}</b>.<br><br>
-    Transcending will reset your energy, generators, and upgrades, but you will gain <b style="color:var(--purple)">${gain} Essence</b>.<br><br>
-    Essence provides a permanent <b style="color:var(--green)">+10% production per point</b>.<br><br>
-    Current Essence: ${fmt(state.essence)} → <b style="color:var(--gold)">${fmt(state.essence + gain)}</b>`;
-  document.getElementById("prestige-overlay").classList.add("show");
+function enableTranscend(){
+  const btn=document.getElementById("transcend-btn");
+  if(!btn) return;
+  btn.disabled=false;
+  btn.classList.remove("opacity-40","cursor-not-allowed");
+  setText("tx-not-ready","You have achieved Transcendence. The Great Ascent awaits.");
+  document.getElementById("tx-not-ready").classList.add("text-secondary-fixed");
+  document.getElementById("tx-not-ready").classList.remove("text-outline");
 }
 
-function hidePrestigeModal() {
-  document.getElementById("prestige-overlay").classList.remove("show");
+function triggerTranscendence(){
+  if(state.stage<11) return;
+  const fl=document.getElementById("flash-overlay");
+  fl.style.transition="opacity 0.3s";
+  fl.style.opacity="1";
+  setTimeout(()=>{
+    doPrestige();
+    fl.style.transition="opacity 2s";
+    fl.style.opacity="0";
+  },600);
 }
 
-function doPrestige() {
-  const gain = calcEssenceGain();
-  state.essence += gain;
-  state.prestigeCount++;
-
-  const keepTraits = {...state.traits};
-  const keepAchievements = {...state.achievements};
-  const keepEssence = state.essence;
-  const keepPrestigeCount = state.prestigeCount;
-  const keepDna = state.dna;
-  const keepTotalDna = state.totalDna;
-  const keepTotalClicks = state.totalClicks;
-  const keepStartTime = state.startTime;
-
-  state = makeState();
-  state.traits = keepTraits;
-  state.achievements = keepAchievements;
-  state.essence = keepEssence;
-  state.prestigeCount = keepPrestigeCount;
-  state.dna = keepDna;
-  state.totalDna = keepTotalDna;
-  state.totalClicks = keepTotalClicks;
-  state.startTime = keepStartTime;
-  state.lastTick = Date.now();
-
-  hidePrestigeModal();
-  renderGenerators();
-  renderUpgrades();
-  renderTraits();
-  document.getElementById("creature").textContent = STAGES[0].emoji;
-  document.getElementById("prestige-btn").style.display = "none";
-  showToast("✦ TRANSCENDENCE ✦", `+${gain} Essence gained. The cycle begins again.`);
+function doPrestige(){
+  const gain=calcEssenceGain();
+  const keep={traits:{...state.traits},achievements:{...state.achievements},
+    essence:state.essence+gain,prestigeCount:state.prestigeCount+1,
+    dna:state.dna,totalDna:state.totalDna,
+    totalClicks:state.totalClicks,startTime:state.startTime};
+  state=makeState();
+  Object.assign(state,keep);
+  state.lastTick=Date.now();
+  renderGenGrid(); renderUpgGrid(); renderTraitGrid();
+  const btn=document.getElementById("transcend-btn");
+  if(btn){btn.disabled=true;btn.classList.add("opacity-40","cursor-not-allowed");}
+  showToast("✦ TRANSCENDENCE ✦","+"+ gain+" Essence gained. The cycle begins anew.");
+  switchPage("evolution");
 }
 
-// ═══════════════════════════════════════════════════════
-// UI HELPERS
-// ═══════════════════════════════════════════════════════
+// ══════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════
 
-let toastTimeout = null;
-function showToast(title, body) {
-  const el = document.getElementById("toast");
-  document.getElementById("toast-title").textContent = title;
-  document.getElementById("toast-body").textContent = body;
-  el.classList.add("show");
-  if (toastTimeout) clearTimeout(toastTimeout);
-  toastTimeout = setTimeout(() => el.classList.remove("show"), 3000);
-}
-
-function spawnParticle(event, text) {
-  const p = document.createElement("div");
-  p.className = "particle";
-  p.textContent = text;
-  const rect = document.getElementById("click-btn").getBoundingClientRect();
-  p.style.left = (event.clientX - 20) + "px";
-  p.style.top = (event.clientY - 10) + "px";
-  document.body.appendChild(p);
-  setTimeout(() => p.remove(), 900);
-}
-
-function switchTab(name) {
-  document.querySelectorAll(".tab").forEach((t,i) => {
-    const names = ["upgrades","traits","stats"];
-    t.classList.toggle("active", names[i] === name);
+let currentPage="evolution";
+function switchPage(name){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById("page-"+name).classList.add("active");
+  const navIds=["evolution","dna","civilization","transcendence"];
+  navIds.forEach(id=>{
+    const btn=document.getElementById("nav-"+id);
+    if(!btn) return;
+    if(id===name){
+      btn.className="nav-tab flex-1 flex flex-col items-center justify-center gap-1 text-primary-fixed bg-primary-fixed/10 border-t-2 border-primary-fixed transition-all";
+    } else {
+      btn.className="nav-tab flex-1 flex flex-col items-center justify-center gap-1 text-on-surface-variant hover:text-primary-fixed hover:bg-primary-fixed/5 transition-all";
+    }
   });
-  document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
-  document.getElementById("tab-"+name).classList.add("active");
-  if (name === "traits") renderTraits();
-  if (name === "stats") renderStats();
+  // Update desktop nav
+  const desktopBtns=document.querySelectorAll("header button[onclick]");
+  desktopBtns.forEach(b=>{
+    const target=b.getAttribute("onclick").match(/'(\w+)'/)?.[1];
+    b.className=`font-label-caps text-label-caps ${target===name?"text-primary-fixed":"text-on-surface-variant"} hover:text-primary-fixed transition-colors duration-300`;
+  });
+  currentPage=name;
+  if(name==="dna") renderTraitGrid();
+  if(name==="civilization"){renderUpgGrid();renderStats();}
+  if(name==="transcendence"&&state.stage>=11) enableTranscend();
 }
 
-// ═══════════════════════════════════════════════════════
-// BACKGROUND CANVAS (animated particles)
-// ═══════════════════════════════════════════════════════
+// ══════════════════════════════════════════════
+// PARTICLES & TOAST
+// ══════════════════════════════════════════════
 
-function initCanvas() {
-  const canvas = document.getElementById("bg-canvas");
-  const ctx = canvas.getContext("2d");
-  const particles = [];
+function spawnParticle(event,text){
+  const p=document.createElement("div");
+  p.className="particle";p.textContent=text;
+  p.style.left=(event.clientX-16)+"px";
+  p.style.top=(event.clientY-10)+"px";
+  document.body.appendChild(p);
+  setTimeout(()=>p.remove(),950);
+}
 
-  function resize() {
-    canvas.width = canvas.offsetWidth;
-    canvas.height = canvas.offsetHeight;
-  }
-  resize();
-  new ResizeObserver(resize).observe(canvas);
+let toastT=null;
+function showToast(title,body){
+  const el=document.getElementById("toast");
+  setText("toast-title",title);setText("toast-body",body);
+  el.classList.add("show");
+  if(toastT) clearTimeout(toastT);
+  toastT=setTimeout(()=>el.classList.remove("show"),3200);
+}
 
-  for (let i = 0; i < 40; i++) {
-    particles.push({
-      x: Math.random(),
-      y: Math.random(),
-      r: Math.random() * 1.5 + 0.3,
-      vx: (Math.random() - 0.5) * 0.0002,
-      vy: (Math.random() - 0.5) * 0.0002 - 0.0001,
-      a: Math.random(),
-    });
-  }
+// ══════════════════════════════════════════════
+// DNA CANVAS ANIMATION
+// ══════════════════════════════════════════════
 
-  function drawParticles() {
-    const W = canvas.width, H = canvas.height;
-    ctx.clearRect(0, 0, W, H);
-    const stage = STAGES[state.stage];
-    ctx.fillStyle = stage.bg || "#05050f";
-    ctx.fillRect(0, 0, W, H);
-
-    for (const p of particles) {
-      p.x += p.vx; p.y += p.vy; p.a -= 0.001;
-      if (p.a <= 0 || p.x < 0 || p.x > 1 || p.y < 0 || p.y > 1) {
-        p.x = Math.random(); p.y = Math.random();
-        p.vx = (Math.random()-0.5)*0.0002;
-        p.vy = (Math.random()-0.5)*0.0002 - 0.0001;
-        p.a = Math.random();
+function initDNACanvas(){
+  const canvas=document.getElementById("dnaCanvas");
+  if(!canvas) return;
+  const ctx=canvas.getContext("2d");
+  let w,h,particles=[];
+  const resize=()=>{w=canvas.width=window.innerWidth;h=canvas.height=window.innerHeight;};
+  window.addEventListener("resize",resize);resize();
+  for(let i=0;i<40;i++) particles.push({
+    x:Math.random()*w,y:Math.random()*h,
+    size:Math.random()*2+1,
+    vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4,
+    color:Math.random()>.5?"#74f5ff":"#79ff5b"
+  });
+  (function animate(){
+    ctx.clearRect(0,0,w,h);
+    ctx.strokeStyle="rgba(116,245,255,0.05)";ctx.lineWidth=1;
+    for(let i=0;i<particles.length;i++){
+      for(let j=i+1;j<particles.length;j++){
+        const dx=particles[i].x-particles[j].x,dy=particles[i].y-particles[j].y;
+        if(dx*dx+dy*dy<22500){
+          ctx.beginPath();ctx.moveTo(particles[i].x,particles[i].y);
+          ctx.lineTo(particles[j].x,particles[j].y);ctx.stroke();
+        }
       }
-      ctx.beginPath();
-      ctx.arc(p.x * W, p.y * H, p.r, 0, Math.PI*2);
-      ctx.fillStyle = `${stage.color || "#00e87a"}${Math.floor(p.a*100).toString(16).padStart(2,"0")}`;
-      ctx.fill();
     }
-    requestAnimationFrame(drawParticles);
-  }
-  drawParticles();
+    particles.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0||p.x>w)p.vx*=-1;
+      if(p.y<0||p.y>h)p.vy*=-1;
+      ctx.fillStyle=p.color;ctx.beginPath();
+      ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();
+    });
+    requestAnimationFrame(animate);
+  })();
 }
 
-// ═══════════════════════════════════════════════════════
+// ══════════════════════════════════════════════
 // SAVE / LOAD
-// ═══════════════════════════════════════════════════════
+// ══════════════════════════════════════════════
 
-function save() {
-  try {
-    localStorage.setItem("primordial_rise_save", JSON.stringify(state));
-  } catch(e) {}
+function save(){
+  try{localStorage.setItem("primordial_rise_v2",JSON.stringify(state));}catch(e){}
 }
 
-function load() {
-  try {
-    const raw = localStorage.getItem("primordial_rise_save");
-    if (!raw) return;
-    const saved = JSON.parse(raw);
-    // Merge carefully
-    state = {...makeState(), ...saved};
-    state.genCounts = {...makeState().genCounts, ...saved.genCounts};
-    state.upgrades = saved.upgrades || {};
-    state.traits = saved.traits || {};
-    state.achievements = saved.achievements || {};
-    // Offline progress
-    const offline = Math.min((Date.now() - state.lastTick) / 1000, 3600);
-    if (offline > 5) {
-      const earned = calcEPS() * offline;
-      state.energy += earned;
-      state.totalEnergy += earned;
-      showToast("Welcome back!", `Earned ${fmt(earned)} energy while away`);
+function load(){
+  try{
+    const raw=localStorage.getItem("primordial_rise_v2");
+    if(!raw) return;
+    const saved=JSON.parse(raw);
+    state={...makeState(),...saved};
+    state.genCounts={...makeState().genCounts,...saved.genCounts};
+    state.upgrades=saved.upgrades||{};
+    state.traits=saved.traits||{};
+    state.achievements=saved.achievements||{};
+    const offline=Math.min((Date.now()-state.lastTick)/1000,7200);
+    if(offline>5){
+      const earned=calcEPS()*offline;
+      state.energy+=earned;state.totalEnergy+=earned;
+      showToast("Welcome back!","Earned "+fmt(earned)+" energy while away");
     }
-    state.lastTick = Date.now();
-  } catch(e) {
-    console.warn("Save load failed", e);
-  }
+    state.lastTick=Date.now();
+  }catch(e){}
 }
 
-// ═══════════════════════════════════════════════════════
+// ══════════════════════════════════════════════
 // INIT
-// ═══════════════════════════════════════════════════════
+// ══════════════════════════════════════════════
 
 load();
-renderGenerators();
-renderUpgrades();
-renderTraits();
+renderGenGrid();
+renderUpgGrid();
+renderTraitGrid();
 render();
-initCanvas();
-
-// Check if prestige btn should be visible
-if (state.stage >= 11) document.getElementById("prestige-btn").style.display = "block";
-
-setInterval(tick, 50);
-setInterval(save, 10000);
-setInterval(() => {
-  renderTraits();
-}, 2000);
+initDNACanvas();
+if(state.stage>=11) enableTranscend();
+setInterval(tick,60);
+setInterval(save,10000);
 </script>
 </body>
 </html>
