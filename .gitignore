@@ -1,0 +1,14 @@
+# Gradle build cache and local state
+.gradle/
+build/
+app/build/
+
+# Local Android SDK references
+local.properties
+
+# IDE
+.idea/
+*.iml
+
+# OS
+.DS_Store
